@@ -12,8 +12,14 @@ let cachedConfig: FirebaseAppletConfig | null = null;
 export function getFirebaseConfig(): FirebaseAppletConfig {
   if (cachedConfig) return cachedConfig;
   const cwdPath = path.resolve(process.cwd(), 'firebase-applet-config.json');
-  const modulePath = fileURLToPath(new URL('../firebase-applet-config.json', import.meta.url));
-  const configPath = fs.existsSync(cwdPath) ? cwdPath : modulePath;
+  let configPath = cwdPath;
+  if (!fs.existsSync(configPath)) {
+    if (typeof import.meta !== 'undefined' && typeof import.meta.url === 'string' && import.meta.url) {
+      configPath = fileURLToPath(new URL('../firebase-applet-config.json', import.meta.url));
+    } else if (typeof __dirname === 'string') {
+      configPath = path.resolve(__dirname, '../firebase-applet-config.json');
+    }
+  }
   const raw = fs.readFileSync(configPath, 'utf8');
   cachedConfig = JSON.parse(raw) as FirebaseAppletConfig;
   return cachedConfig;

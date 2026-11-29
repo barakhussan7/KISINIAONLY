@@ -97,3 +97,29 @@ test('isSafeCookieMutationRequest validates Origin host or explicit X-Requested-
     false
   );
 });
+
+test('jwks-rsa resolves CommonJS-compatible jose and firebase-admin loads without ERR_REQUIRE_ESM', async () => {
+  const { createRequire } = await import('node:module');
+  const path = await import('node:path');
+  const req = createRequire(import.meta.url);
+  const jwksDir = path.dirname(req.resolve('jwks-rsa/package.json'));
+  const josePkg = req(req.resolve('jose/package.json', { paths: [jwksDir] })) as {
+    version: string;
+    main?: string;
+    exports?: { '.'?: { require?: string } };
+  };
+  assert.ok(josePkg.exports?.['.']?.require, 'Expected jose to provide a CommonJS require export');
+  const jwksClientFactory = req('jwks-rsa');
+  assert.equal(typeof jwksClientFactory, 'function');
+  const adminApp = req('firebase-admin/app');
+  const adminAuth = req('firebase-admin/auth');
+  assert.equal(typeof adminApp.initializeApp, 'function');
+  assert.equal(typeof adminAuth.getAuth, 'function');
+});
+
+test('getFirebaseConfig returns valid project config cleanly', async () => {
+  const { getFirebaseConfig } = await import('./firestoreRest.ts');
+  const cfg = getFirebaseConfig();
+  assert.equal(typeof cfg.projectId, 'string');
+  assert.ok(cfg.projectId.length > 0);
+});
