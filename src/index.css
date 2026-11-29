@@ -1,0 +1,197 @@
+@import "tailwindcss";
+
+@theme {
+  --color-kisinia-blush: #E8B8BC;
+  --color-kisinia-black: #171414;
+  --color-kisinia-chocolate: #38251F;
+  --color-kisinia-cream: #FFF8F5;
+
+  --color-deep-forest-green: #38251F;
+  --color-warm-golden-yellow: #E8B8BC;
+  --color-warm-off-white: #FFF8F5;
+  --color-dark-charcoal: #171414;
+  --color-fresh-green: #5B3C32;
+
+  --color-light-primary: #38251F;
+  --color-light-on-primary: #FFFFFF;
+  --color-light-primary-container: #F7E1E3;
+  --color-light-on-primary-container: #38251F;
+
+  --color-light-secondary: #E8B8BC;
+  --color-light-on-secondary: #171414;
+  --color-light-secondary-container: #FBECEF;
+  --color-light-on-secondary-container: #38251F;
+
+  --color-light-tertiary: #171414;
+  --color-light-on-tertiary: #FFFFFF;
+  --color-light-tertiary-container: #EDE3E1;
+  --color-light-on-tertiary-container: #171414;
+
+  --color-light-surface: #FFF8F5;
+  --color-light-on-surface: #171414;
+  --color-light-surface-variant: #F3E8E6;
+  --color-light-on-surface-variant: #5E4E4A;
+  --color-light-surface-container-lowest: #FFFFFF;
+  --color-light-surface-container-low: #FDF2EE;
+  --color-light-surface-container: #F6E9E6;
+  --color-light-surface-container-high: #EEDCD8;
+
+  --color-light-outline: #7D6A66;
+  --color-light-outline-variant: #EAD9D6;
+
+  --color-light-success: #1E7E4E;
+  --color-light-on-success: #FFFFFF;
+  --color-light-success-container: #DDF0E8;
+  --color-light-on-success-container: #0B3B2A;
+
+  --color-light-warning: #B45309;
+  --color-light-on-warning: #FFFFFF;
+  --color-light-warning-container: #FEF3D6;
+  --color-light-on-warning-container: #422D00;
+
+  --color-light-error: #B91C1C;
+  --color-light-on-error: #FFFFFF;
+  --color-light-error-container: #FEE2E2;
+  --color-light-on-error-container: #450A0A;
+
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-headline: "Cormorant Garamond", Georgia, serif;
+  --font-title: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-body: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-label: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-mono: "Spline Sans Mono", monospace;
+
+  --radius-sm: 6px;
+  --radius-DEFAULT: 10px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-full: 9999px;
+
+  --spacing-gutter-xs: 4px;
+  --spacing-gutter-sm: 8px;
+  --spacing-gutter-md: 16px;
+  --spacing-gutter-lg: 24px;
+  --spacing-gutter-xl: 32px;
+  --spacing-section: 48px;
+  --spacing-page-margin: 24px;
+  --spacing-mobile-margin: 16px;
+}
+
+@layer base {
+  body {
+    background-color: var(--color-light-surface);
+    color: var(--color-light-on-surface);
+    font-family: var(--font-body);
+  }
+}
+
+.material-symbols-outlined {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  line-height: 1 !important;
+  box-sizing: content-box;
+  overflow: hidden;
+  white-space: nowrap;
+  direction: ltr;
+  vertical-align: middle;
+}
+
+.text-display-lg {
+  font-size: clamp(2.5rem, 4.4vw, 3.75rem);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  font-weight: 700;
+}
+
+.text-display-md {
+  font-size: clamp(2rem, 3.4vw, 2.85rem);
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+  font-weight: 700;
+}
+
+.text-headline-lg {
+  font-size: clamp(1.75rem, 2.8vw, 2.35rem);
+  line-height: 1.18;
+  letter-spacing: -0.015em;
+  font-weight: 700;
+}
+
+.text-headline-md {
+  font-size: 1.65rem;
+  line-height: 2.05rem;
+  letter-spacing: -0.01em;
+  font-weight: 700;
+}
+
+.text-headline-sm {
+  font-size: 1.35rem;
+  line-height: 1.75rem;
+  letter-spacing: -0.01em;
+  font-weight: 700;
+}
+
+.text-title-lg {
+  font-size: 1.125rem;
+  line-height: 1.5rem;
+  font-weight: 600;
+}
+
+.text-title-md {
+  font-size: 1rem;
+  line-height: 1.375rem;
+  font-weight: 600;
+}
+
+.text-title-sm {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 600;
+}
+
+.text-body-lg {
+  font-size: 1rem;
+  line-height: 1.55rem;
+  font-weight: 400;
+}
+
+.text-body-md {
+  font-size: 0.875rem;
+  line-height: 1.4rem;
+  font-weight: 400;
+}
+
+.text-body-sm {
+  font-size: 0.75rem;
+  line-height: 1.15rem;
+  font-weight: 400;
+}
+
+.text-label-lg {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  letter-spacing: 0.01em;
+  font-weight: 600;
+}
+
+.text-label-md {
+  font-size: 0.75rem;
+  line-height: 1rem;
+  letter-spacing: 0.02em;
+  font-weight: 600;
+}
+
+.text-label-sm {
+  font-size: 0.6875rem;
+  line-height: 0.875rem;
+  letter-spacing: 0.03em;
+  font-weight: 600;
+}
+
+.text-mono-md {
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
+  font-weight: 500;
+}

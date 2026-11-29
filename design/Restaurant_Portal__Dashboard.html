@@ -1,0 +1,368 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — Zanzibar Grill House | Msosi Chap</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="aa6b46af667702e7===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'deep-forest-green': '#145C42',
+        'warm-golden-yellow': '#F5B942',
+        'warm-off-white': '#FAF9F5',
+        'dark-charcoal': '#202522',
+        'fresh-green': '#22A06B',
+        'light-primary': '#145C42',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#DDF0E8',
+        'light-on-primary-container': '#0B3B2A',
+        'light-secondary': '#F5B942',
+        'light-on-secondary': '#202522',
+        'light-secondary-container': '#FEF3D6',
+        'light-on-secondary-container': '#422D00',
+        'light-tertiary': '#006C45',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#C0FFD8',
+        'light-on-tertiary-container': '#002112',
+        'light-surface': '#FAF9F5',
+        'light-on-surface': '#202522',
+        'light-surface-variant': '#EDEBE4',
+        'light-on-surface-variant': '#5A605C',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F4F3EE',
+        'light-surface-container': '#EDEBE4',
+        'light-surface-container-high': '#E5E3DB',
+        'light-outline': '#737874',
+        'light-outline-variant': '#DFE4DF',
+        'light-success': '#1E7E4E',
+        'light-on-success': '#FFFFFF',
+        'light-success-container': '#DDF0E8',
+        'light-on-success-container': '#0B3B2A',
+        'light-warning': '#D97706',
+        'light-on-warning': '#2A2A2A',
+        'light-warning-container': '#FEF3D6',
+        'light-on-warning-container': '#422D00',
+        'light-error': '#C53030',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#410003',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+        'mobile-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Rubik"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-0.75px', fontWeight: '800' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-sm': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;family=Rubik:wght@400;500;600&amp;family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex">
+
+    <!-- Collapsible Partner Sidebar -->
+    <aside id="partner-sidebar" class="hidden lg:flex w-[260px] shrink-0 bg-light-surface-container-lowest border-r border-light-outline-variant flex-col justify-between p-gutter-lg min-h-screen">
+      <div class="flex flex-col gap-gutter-xl">
+        <a href="#" class="flex items-center gap-gutter-sm">
+          <span class="inline-flex items-center justify-center w-10 h-10 rounded-md bg-light-primary text-light-on-primary">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">storefront</span>
+          </span>
+          <div>
+            <span class="font-headline text-title-md text-light-primary block leading-none">Msosi Chap</span>
+            <span class="font-label text-label-sm text-light-on-surface-variant">Restaurant Portal</span>
+          </div>
+        </a>
+
+        <nav aria-label="Restaurant navigation" class="flex flex-col gap-1">
+          <a href="#" class="flex items-center gap-gutter-sm px-gutter-md py-2.5 rounded-md bg-light-primary text-light-on-primary font-label text-label-lg">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">dashboard</span>
+            <span>Dashboard</span>
+          </a>
+          <a href="#" class="flex items-center justify-between px-gutter-md py-2.5 rounded-md text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-lg">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">receipt_long</span>
+              <span>Orders</span>
+            </span>
+            <span class="px-2 py-0.5 rounded-full bg-light-secondary text-light-on-secondary font-label text-label-sm tabular-nums">4</span>
+          </a>
+          <a href="#" class="flex items-center gap-gutter-sm px-gutter-md py-2.5 rounded-md text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-lg">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">restaurant_menu</span>
+            <span>Menu</span>
+          </a>
+          <a href="#" class="flex items-center gap-gutter-sm px-gutter-md py-2.5 rounded-md text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-lg">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">palette</span>
+            <span>Branding</span>
+          </a>
+          <a href="#" class="flex items-center gap-gutter-sm px-gutter-md py-2.5 rounded-md text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-lg">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">settings</span>
+            <span>Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="p-gutter-md rounded-lg bg-light-surface-container-low border border-light-outline-variant flex items-center gap-gutter-sm">
+        <div class="w-9 h-9 rounded-md bg-light-primary text-light-on-primary flex items-center justify-center font-headline text-title-sm shrink-0">ZG</div>
+        <div class="min-w-0">
+          <span class="font-title text-title-sm text-light-on-surface block truncate">Zanzibar Grill House</span>
+          <span class="font-body text-body-sm text-light-on-surface-variant block">Masaki, Dar es Salaam</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Top Bar -->
+      <header class="sticky top-0 z-20 bg-light-surface-container-lowest border-b border-light-outline-variant px-gutter-xl h-20 flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md">
+          <button type="button" id="sidebar-toggle" aria-label="Toggle navigation" class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-md border border-light-outline-variant text-light-on-surface">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">menu</span>
+          </button>
+          <div>
+            <h1 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">Kitchen Dashboard</h1>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Thursday, 26 Nov 2026</p>
+          </div>
+        </div>
+
+        <!-- Open/Closed Store Toggle -->
+        <div class="flex items-center gap-gutter-md">
+          <div class="inline-flex items-center gap-gutter-sm px-gutter-md py-2 rounded-full bg-light-success-container border border-light-success/30">
+            <span class="w-2.5 h-2.5 rounded-full bg-light-success" aria-hidden="true"></span>
+            <span class="font-label text-label-md text-light-on-success-container">Store Open</span>
+            <button type="button" role="switch" aria-checked="true" aria-label="Toggle restaurant open or closed" class="w-10 h-5 rounded-full bg-light-success p-0.5 flex justify-end transition-colors">
+              <span class="w-4 h-4 rounded-full bg-light-on-success"></span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main class="flex-1 p-gutter-xl flex flex-col gap-gutter-xl">
+        <!-- 5 KPI Metric Cards -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-gutter-md">
+          <article class="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-gutter-lg flex flex-col gap-1">
+            <span class="font-label text-label-md text-light-on-surface-variant">Today&#39;s Orders</span>
+            <span class="font-headline text-headline-lg text-light-on-surface tabular-nums">38</span>
+            <span class="font-body text-body-sm text-light-success">+14% vs yesterday</span>
+          </article>
+
+          <article class="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-gutter-lg flex flex-col gap-1">
+            <span class="font-label text-label-md text-light-on-surface-variant">Pending Orders</span>
+            <span class="font-headline text-headline-lg text-light-warning tabular-nums">4</span>
+            <span class="font-body text-body-sm text-light-on-surface-variant">2 awaiting accept</span>
+          </article>
+
+          <article class="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-gutter-lg flex flex-col gap-1">
+            <span class="font-label text-label-md text-light-on-surface-variant">Completed</span>
+            <span class="font-headline text-headline-lg text-light-on-surface tabular-nums">34</span>
+            <span class="font-body text-body-sm text-light-on-surface-variant">Today</span>
+          </article>
+
+          <article class="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-gutter-lg flex flex-col gap-1">
+            <span class="font-label text-label-md text-light-on-surface-variant">Total Orders</span>
+            <span class="font-headline text-headline-lg text-light-on-surface tabular-nums">1,482</span>
+            <span class="font-body text-body-sm text-light-on-surface-variant">All time</span>
+          </article>
+
+          <article class="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-gutter-lg flex flex-col gap-1">
+            <span class="font-label text-label-md text-light-on-surface-variant">Total Revenue</span>
+            <span class="font-headline text-headline-md text-light-primary tabular-nums">TZS 31.4M</span>
+            <span class="font-body text-body-sm text-light-success">TZS 942,500 today</span>
+          </article>
+        </section>
+
+        <!-- Sales Chart + Best Selling Meals -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-stretch">
+          <!-- Weekly Sales Chart -->
+          <div class="lg:col-span-7 bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-gutter-xl flex flex-col justify-between gap-gutter-lg">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">Weekly Sales (TZS)</h2>
+                <p class="font-body text-body-sm text-light-on-surface-variant">Last 7 days revenue performance</p>
+              </div>
+              <span class="font-title text-title-md text-light-primary tabular-nums">TZS 5,840,000</span>
+            </div>
+
+            <div class="grid grid-cols-7 gap-gutter-sm items-end h-48 pt-4">
+              <div class="flex flex-col items-center gap-2 h-full justify-end">
+                <div class="w-full bg-light-primary-container rounded-t-md h-[52%]"></div>
+                <span class="font-label text-label-sm text-light-on-surface-variant">Mon</span>
+              </div>
+              <div class="flex flex-col items-center gap-2 h-full justify-end">
+                <div class="w-full bg-light-primary-container rounded-t-md h-[64%]"></div>
+                <span class="font-label text-label-sm text-light-on-surface-variant">Tue</span>
+              </div>
+              <div class="flex flex-col items-center gap-2 h-full justify-end">
+                <div class="w-full bg-light-primary-container rounded-t-md h-[58%]"></div>
+                <span class="font-label text-label-sm text-light-on-surface-variant">Wed</span>
+              </div>
+              <div class="flex flex-col items-center gap-2 h-full justify-end">
+                <div class="w-full bg-light-primary rounded-t-md h-[84%]"></div>
+                <span class="font-label text-label-sm text-light-on-surface">Thu</span>
+              </div>
+              <div class="flex flex-col items-center gap-2 h-full justify-end">
+                <div class="w-full bg-light-primary-container rounded-t-md h-[92%]"></div>
+                <span class="font-label text-label-sm text-light-on-surface-variant">Fri</span>
+              </div>
+              <div class="flex flex-col items-center gap-2 h-full justify-end">
+                <div class="w-full bg-light-secondary rounded-t-md h-[100%]"></div>
+                <span class="font-label text-label-sm text-light-on-surface-variant">Sat</span>
+              </div>
+              <div class="flex flex-col items-center gap-2 h-full justify-end">
+                <div class="w-full bg-light-primary-container rounded-t-md h-[76%]"></div>
+                <span class="font-label text-label-sm text-light-on-surface-variant">Sun</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Best-Selling Meals -->
+          <div class="lg:col-span-5 bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-gutter-xl flex flex-col gap-gutter-md">
+            <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">Best-Selling Meals</h2>
+
+            <div class="flex flex-col gap-gutter-md">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <div class="flex items-center gap-gutter-sm">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrBOouusU0cFsnfr4xyhGt0UfF5XewIzCL5nilfb8bOYneEabSNv_A239LCCwAyBAOSkvsgXnXDH7UcYB7Qb262AkmrOXjhe9EglB64QsxbSZwu-g3-Ynhj5aezfWD9WzQdgjZaAO391SIwctVmI9-dz3vw2N13nK8F9c2cgBg23rAKBQKVozSHosqqXRdXOHMt9dpdPY0k-renaRTv4mDE6d9Ne0IcG7Rwupygfj-tq14_w1ZAmsu-j-Z0tLQ" alt="Grilled Red Snapper" class="w-12 h-12 rounded-md object-cover shrink-0" data-stitch-original-src="2b5b05c8dcb1a73a===../../images/dish_snapper_pilau.jpg">
+                  <div>
+                    <span class="font-title text-title-sm text-light-on-surface block">Grilled Red Snapper &amp; Pilau</span>
+                    <span class="font-body text-body-sm text-light-on-surface-variant tabular-nums">142 orders this week</span>
+                  </div>
+                </div>
+                <span class="font-label text-label-md text-light-primary tabular-nums">TZS 24,500</span>
+              </div>
+
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <div class="flex items-center gap-gutter-sm">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrC2LztbaZkexqLY8ekfXikiJeIJy3qJ3gijqwJYsYsUAO1ActaiigwkM9oAGK-TzczIBtlsrbWWzPKKYWLWR0tAOLuTABrUmCxt0iklhReWeIBTCD49vMZZF0-_971V4wzj23LhyjeJY55Bc3EkEGIoK3ThuMYiQ_iWAM9FZX6ij3T1lFBHzq6mRn8uXopz2H8TRl9P4rMXZwsnK1sBwEPvbkps2e6drcMUNuSk69Ie_OKj4QUwCziaEAY" alt="Spice Beef Platter" class="w-12 h-12 rounded-md object-cover shrink-0" data-stitch-original-src="8ea8669bf5bacacd===../../images/dish_nyama_choma.jpg">
+                  <div>
+                    <span class="font-title text-title-sm text-light-on-surface block">Zanzibar Spice Beef Platter</span>
+                    <span class="font-body text-body-sm text-light-on-surface-variant tabular-nums">98 orders this week</span>
+                  </div>
+                </div>
+                <span class="font-label text-label-md text-light-primary tabular-nums">TZS 26,000</span>
+              </div>
+
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <div class="flex items-center gap-gutter-sm">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrB5NeiUXRPM-_1ZXdRu4RNqVqBnDWdoUoI-k1wzDPswtE40fBbf7KphyvaMExFua6WBNflaArUrtm0vXPbW4oknvHe8FRMBNz3YrlyAuUG31HGQKhgdyKSzN-tDY7tAl4yBwOkOxpbMhlfNfMtY-XKrxzucsejn_KHWMvtfUudOalc2RzA5V_Dx7iQ3yYdAIpeTstSUwGKLUh1hn1905uFB8HqotdNiSVQTlFdCsIksxQaXAZgGzA" alt="Coastal Mishkaki" class="w-12 h-12 rounded-md object-cover shrink-0" data-stitch-original-src="4be65700161b049d===../../images/dish_mishkaki.jpg">
+                  <div>
+                    <span class="font-title text-title-sm text-light-on-surface block">Coastal Mishkaki Skewers</span>
+                    <span class="font-body text-body-sm text-light-on-surface-variant tabular-nums">84 orders this week</span>
+                  </div>
+                </div>
+                <span class="font-label text-label-md text-light-primary tabular-nums">TZS 14,500</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Recent Orders -->
+        <section class="bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-gutter-xl flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between">
+            <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">Recent Orders</h2>
+            <a href="#" class="font-label text-label-lg text-light-primary hover:underline">Manage all orders</a>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-light-outline-variant font-label text-label-md text-light-on-surface-variant">
+                  <th class="py-3 pr-4">Order ID</th>
+                  <th class="py-3 px-4">Customer</th>
+                  <th class="py-3 px-4">Items</th>
+                  <th class="py-3 px-4">Total</th>
+                  <th class="py-3 pl-4">Status</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-light-outline-variant font-body text-body-md">
+                <tr>
+                  <td class="py-3 pr-4 font-mono text-mono-md tabular-nums">#MC-2026-8421</td>
+                  <td class="py-3 px-4">Juma Bakari</td>
+                  <td class="py-3 px-4 text-light-on-surface-variant">2x Grilled Red Snapper</td>
+                  <td class="py-3 px-4 font-medium tabular-nums">TZS 52,500</td>
+                  <td class="py-3 pl-4"><span class="px-2.5 py-1 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm">New Order</span></td>
+                </tr>
+                <tr>
+                  <td class="py-3 pr-4 font-mono text-mono-md tabular-nums">#MC-2026-8419</td>
+                  <td class="py-3 px-4">Amina Mwinyi</td>
+                  <td class="py-3 px-4 text-light-on-surface-variant">1x Red Snapper, 2x Mishkaki</td>
+                  <td class="py-3 px-4 font-medium tabular-nums">TZS 58,500</td>
+                  <td class="py-3 pl-4"><span class="px-2.5 py-1 rounded-full bg-light-warning-container text-light-on-warning-container font-label text-label-sm">Preparing</span></td>
+                </tr>
+                <tr>
+                  <td class="py-3 pr-4 font-mono text-mono-md tabular-nums">#MC-2026-8415</td>
+                  <td class="py-3 px-4">Neema Mushi</td>
+                  <td class="py-3 px-4 text-light-on-surface-variant">1x Spice Beef Platter</td>
+                  <td class="py-3 px-4 font-medium tabular-nums">TZS 29,500</td>
+                  <td class="py-3 pl-4"><span class="px-2.5 py-1 rounded-full bg-light-success-container text-light-on-success-container font-label text-label-sm">Completed</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+
+  </div>
+
+
+</body></html>

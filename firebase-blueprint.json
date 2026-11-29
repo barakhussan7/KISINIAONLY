@@ -1,0 +1,436 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Registered Kisinia Restaurant user (customer or authorized staff/admin)",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "minLength": 3, "maxLength": 180 },
+        "phone": { "type": "string", "maxLength": 32 },
+        "role": { "type": "string", "enum": ["CUSTOMER", "RESTAURANT_OWNER", "ADMIN"] },
+        "profileImage": { "type": "string", "maxLength": 1000 },
+        "profileImagePath": { "type": "string", "maxLength": 300 },
+        "status": { "type": "string", "enum": ["active", "suspended"] },
+        "selectedArea": { "type": "string", "maxLength": 120 },
+        "savedAddresses": { "type": "array", "description": "Up to 10 saved delivery addresses" },
+        "favouriteRestaurantIds": { "type": "array", "description": "Legacy saved restaurant IDs" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "fullName", "email", "phone", "role", "status", "createdAt", "updatedAt"]
+    },
+    "Restaurant": {
+      "title": "Restaurant",
+      "description": "Canonical Kisinia Restaurant kitchen configuration",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "slug": { "type": "string", "minLength": 2, "maxLength": 140, "pattern": "^[a-z0-9\\-]+$" },
+        "initials": { "type": "string", "minLength": 1, "maxLength": 4 },
+        "description": { "type": "string", "maxLength": 1200 },
+        "logo": { "type": "string", "maxLength": 1000 },
+        "logoPath": { "type": "string", "maxLength": 300 },
+        "logoColor": { "type": "string", "maxLength": 16 },
+        "coverImage": { "type": "string", "maxLength": 1000 },
+        "coverImagePath": { "type": "string", "maxLength": 300 },
+        "cuisine": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "area": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "address": { "type": "string", "minLength": 2, "maxLength": 300 },
+        "phone": { "type": "string", "minLength": 5, "maxLength": 32 },
+        "email": { "type": "string", "minLength": 3, "maxLength": 180 },
+        "openingHours": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "deliveryFee": { "type": "number" },
+        "minimumOrder": { "type": "number" },
+        "prepTime": { "type": "string", "maxLength": 60 },
+        "prepMinutes": { "type": "number" },
+        "priceTier": { "type": "string", "enum": ["$", "$$", "$$$"] },
+        "menuLayout": { "type": "string", "enum": ["grid", "compact"] },
+        "isOpen": { "type": "boolean" },
+        "isFeatured": { "type": "boolean" },
+        "approvalStatus": { "type": "string", "enum": ["PENDING", "APPROVED", "REJECTED", "SUSPENDED"] },
+        "commissionRate": { "type": "number" },
+        "rating": { "type": "number" },
+        "ratingCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "ownerId", "name", "slug", "description", "cuisine", "area",
+        "address", "phone", "email", "openingHours", "deliveryFee", "minimumOrder",
+        "isOpen", "isFeatured", "approvalStatus", "commissionRate", "createdAt", "updatedAt"
+      ]
+    },
+    "RestaurantPrivate": {
+      "title": "RestaurantPrivate",
+      "description": "Private payout and notification settings isolated from public reads",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "businessName": { "type": "string", "maxLength": 150 },
+        "payoutAccount": { "type": "string", "maxLength": 150 },
+        "notifySound": { "type": "boolean" },
+        "notifySms": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "businessName", "payoutAccount", "notifySound", "notifySms", "updatedAt"]
+    },
+    "MenuCategory": {
+      "title": "MenuCategory",
+      "description": "Kisinia Restaurant menu category",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "restaurantId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "sortOrder": { "type": "number" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "restaurantId", "name", "active", "createdAt"]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Kisinia menu category card",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "image": { "type": "string", "maxLength": 1000 },
+        "imagePath": { "type": "string", "maxLength": 300 },
+        "description": { "type": "string", "maxLength": 400 },
+        "active": { "type": "boolean" },
+        "sortOrder": { "type": "number" }
+      },
+      "required": ["id", "name", "image", "description", "active"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Kisinia Restaurant menu dish item",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "restaurantId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "categoryId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "categoryName": { "type": "string", "maxLength": 80 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 800 },
+        "image": { "type": "string", "maxLength": 1000 },
+        "imagePath": { "type": "string", "maxLength": 300 },
+        "price": { "type": "number" },
+        "available": { "type": "boolean" },
+        "featured": { "type": "boolean" },
+        "popular": { "type": "boolean" },
+        "weeklyOrders": { "type": "number" },
+        "addOns": { "type": "array", "description": "Up to 15 optional dish add-ons" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "restaurantId", "ownerId", "categoryId", "name", "description", "image", "price", "available", "featured", "addOns", "createdAt", "updatedAt"]
+    },
+    "Cart": {
+      "title": "Cart",
+      "description": "Persistent shopping cart per authenticated customer",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "restaurantId": { "type": "string", "maxLength": 128 },
+        "items": { "type": "array", "description": "Up to 30 line items" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "restaurantId", "items", "updatedAt"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Verified food order tied to one customer and Kisinia Restaurant",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderNumber": { "type": "string", "minLength": 3, "maxLength": 40 },
+        "customerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "restaurantId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "restaurantOwnerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "restaurantName": { "type": "string", "maxLength": 120 },
+        "items": { "type": "array", "description": "1 to 30 ordered items" },
+        "subtotal": { "type": "number" },
+        "deliveryFee": { "type": "number" },
+        "commission": { "type": "number" },
+        "restaurantEarnings": { "type": "number" },
+        "total": { "type": "number" },
+        "customerDetails": { "type": "object" },
+        "deliveryAddress": { "type": "string", "minLength": 2, "maxLength": 300 },
+        "paymentMethod": { "type": "string", "enum": ["CASH_ON_DELIVERY", "M_PESA", "AIRTEL_MONEY", "MIXX_BY_YAS", "CARD"] },
+        "paymentStatus": { "type": "string", "enum": ["UNPAID", "PENDING_VERIFICATION", "PAID", "FAILED", "CASH_ON_DELIVERY"] },
+        "orderStatus": { "type": "string", "enum": ["PENDING", "ACCEPTED", "PREPARING", "READY", "COMPLETED", "REJECTED", "CANCELLED"] },
+        "rejectionReason": { "type": "string", "maxLength": 300 },
+        "notes": { "type": "string", "maxLength": 600 },
+        "estimatedReadyTime": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "orderNumber", "customerId", "restaurantId", "restaurantOwnerId",
+        "restaurantName", "items", "subtotal", "deliveryFee", "commission",
+        "restaurantEarnings", "total", "customerDetails", "deliveryAddress",
+        "paymentMethod", "paymentStatus", "orderStatus", "createdAt", "updatedAt"
+      ]
+    },
+    "Reservation": {
+      "title": "Reservation",
+      "description": "Table reservation with optional advance meal selection for Kisinia Restaurant",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "referenceNumber": { "type": "string", "minLength": 4, "maxLength": 40 },
+        "restaurantId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "customerPhone": { "type": "string", "minLength": 5, "maxLength": 32 },
+        "customerEmail": { "type": "string", "maxLength": 180 },
+        "reservationDate": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "arrivalTime": { "type": "string", "minLength": 5, "maxLength": 10 },
+        "partySize": { "type": "number" },
+        "preOrderItems": { "type": "array", "description": "Up to 30 pre-selected Kisinia menu dishes with historical unit prices" },
+        "estimatedFoodTotal": { "type": "number" },
+        "customerNotes": { "type": "string", "maxLength": 800 },
+        "staffNotes": { "type": "string", "maxLength": 800 },
+        "status": { "type": "string", "enum": ["PENDING", "CONFIRMED", "REJECTED", "CANCELLED", "ARRIVED", "COMPLETED", "NO-SHOW"] },
+        "rejectionReason": { "type": "string", "maxLength": 300 },
+        "cancelledBy": { "type": "string", "enum": ["CUSTOMER", "STAFF"] },
+        "notifications": { "type": "array", "description": "Up to 20 customer-visible status notifications" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "referenceNumber", "restaurantId", "customerId", "customerName",
+        "customerPhone", "reservationDate", "arrivalTime", "partySize",
+        "preOrderItems", "estimatedFoodTotal", "status", "createdAt", "updatedAt"
+      ]
+    },
+    "Payment": {
+      "title": "Payment",
+      "description": "Payment transaction record linked to an order",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "restaurantId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "restaurantOwnerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "amount": { "type": "number" },
+        "method": { "type": "string", "enum": ["CASH_ON_DELIVERY", "M_PESA", "AIRTEL_MONEY", "MIXX_BY_YAS", "CARD"] },
+        "transactionReference": { "type": "string", "maxLength": 120 },
+        "status": { "type": "string", "enum": ["INITIATED", "PENDING_VERIFICATION", "VERIFIED", "FAILED", "CASH_ON_DELIVERY"] },
+        "mode": { "type": "string", "enum": ["SANDBOX", "LIVE"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "orderId", "customerId", "restaurantId", "restaurantOwnerId", "amount", "method", "transactionReference", "status", "mode", "createdAt", "updatedAt"]
+    },
+    "Review": {
+      "title": "Review",
+      "description": "Verified customer rating and comment for a Kisinia order",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "restaurantId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "rating": { "type": "number" },
+        "comment": { "type": "string", "maxLength": 800 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "customerId", "customerName", "restaurantId", "orderId", "rating", "comment", "createdAt"]
+    },
+    "Promotion": {
+      "title": "Promotion",
+      "description": "Kisinia Restaurant special offer and promotion",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "badge": { "type": "string", "maxLength": 60 },
+        "description": { "type": "string", "maxLength": 600 },
+        "image": { "type": "string", "maxLength": 1000 },
+        "imagePath": { "type": "string", "maxLength": 300 },
+        "restaurantId": { "type": "string", "maxLength": 128 },
+        "productId": { "type": "string", "maxLength": 128 },
+        "originalPrice": { "type": "number" },
+        "discountedPrice": { "type": "number" },
+        "discountType": { "type": "string", "enum": ["PERCENTAGE", "FIXED_TZS", "FREE_DELIVERY"] },
+        "discountValue": { "type": "number" },
+        "active": { "type": "boolean" },
+        "startDate": { "type": "string", "maxLength": 40 },
+        "endDate": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "description", "image", "discountType", "discountValue", "active", "startDate", "endDate", "createdAt", "updatedAt"]
+    },
+    "GalleryPhoto": {
+      "title": "GalleryPhoto",
+      "description": "Categorized restaurant photograph uploaded by Kisinia staff",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 200 },
+        "category": { "type": "string", "enum": ["Food", "Interior", "Exterior", "Events"] },
+        "image": { "type": "string", "maxLength": 1000 },
+        "imagePath": { "type": "string", "maxLength": 300 },
+        "active": { "type": "boolean" },
+        "sortOrder": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "category", "image", "active", "createdAt", "updatedAt"]
+    },
+    "InstagramPost": {
+      "title": "InstagramPost",
+      "description": "Instagram post, reel, or video link managed by Kisinia staff",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "url": { "type": "string", "minLength": 12, "maxLength": 500 },
+        "title": { "type": "string", "maxLength": 240 },
+        "mediaType": { "type": "string", "enum": ["POST", "REEL", "VIDEO"] },
+        "thumbnailUrl": { "type": "string", "maxLength": 1000 },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "url", "title", "mediaType", "active", "createdAt", "updatedAt"]
+    },
+    "PlatformSettings": {
+      "title": "PlatformSettings",
+      "description": "Kisinia Restaurant website, contact, about story, hours, and social configuration",
+      "type": "object",
+      "properties": {
+        "platformName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "currency": { "type": "string", "enum": ["TZS"] },
+        "defaultCommission": { "type": "number" },
+        "contactEmail": { "type": "string", "maxLength": 180 },
+        "contactPhone": { "type": "string", "maxLength": 32 },
+        "platformLogo": { "type": "string", "maxLength": 1000 },
+        "platformLogoPath": { "type": "string", "maxLength": 300 },
+        "heroBannerImage": { "type": "string", "maxLength": 1000 },
+        "heroBannerPath": { "type": "string", "maxLength": 300 },
+        "tagline": { "type": "string", "maxLength": 240 },
+        "heroHeadline": { "type": "string", "maxLength": 160 },
+        "heroSubheadline": { "type": "string", "maxLength": 500 },
+        "aboutTitle": { "type": "string", "maxLength": 160 },
+        "aboutStory": { "type": "string", "maxLength": 3000 },
+        "aboutImage": { "type": "string", "maxLength": 1000 },
+        "aboutImagePath": { "type": "string", "maxLength": 300 },
+        "aboutSecondaryImage": { "type": "string", "maxLength": 1000 },
+        "aboutSecondaryImagePath": { "type": "string", "maxLength": 300 },
+        "aboutTertiaryImage": { "type": "string", "maxLength": 1000 },
+        "aboutTertiaryImagePath": { "type": "string", "maxLength": 300 },
+        "contactImage": { "type": "string", "maxLength": 1000 },
+        "contactImagePath": { "type": "string", "maxLength": 300 },
+        "address": { "type": "string", "maxLength": 300 },
+        "area": { "type": "string", "maxLength": 120 },
+        "openingHours": { "type": "string", "maxLength": 160 },
+        "deliveryFee": { "type": "number" },
+        "minimumOrder": { "type": "number" },
+        "prepTime": { "type": "string", "maxLength": 60 },
+        "prepMinutes": { "type": "number" },
+        "isOpen": { "type": "boolean" },
+        "instagramUrl": { "type": "string", "maxLength": 300 },
+        "facebookUrl": { "type": "string", "maxLength": 300 },
+        "tiktokUrl": { "type": "string", "maxLength": 300 },
+        "whatsappNumber": { "type": "string", "maxLength": 32 },
+        "reservationEnabled": { "type": "boolean" },
+        "reservationOpenTime": { "type": "string", "maxLength": 10 },
+        "reservationCloseTime": { "type": "string", "maxLength": 10 },
+        "reservationSlotIntervalMinutes": { "type": "number" },
+        "reservationMaxPartySize": { "type": "number" },
+        "reservationSlotCapacity": { "type": "number" },
+        "blockedReservationDates": { "type": "array", "description": "Up to 100 unavailable YYYY-MM-DD dates" },
+        "blockedReservationSlots": { "type": "array", "description": "Up to 200 unavailable YYYY-MM-DD|HH:mm slots" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["platformName", "currency", "defaultCommission", "contactEmail", "contactPhone", "platformLogo", "updatedAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Server-provisioned Kisinia staff/admin authorization marker",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "maxLength": 180 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "User accounts and PII (strictly isolated to owner or admin)"
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Server-provisioned admin/staff records (read-only to owner/admin, client writes forbidden)"
+    },
+    "/restaurants/{restaurantId}": {
+      "schema": { "$ref": "#/entities/Restaurant" },
+      "description": "Canonical Kisinia Restaurant operational record"
+    },
+    "/restaurants/{restaurantId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/RestaurantPrivate" },
+      "description": "Private payout/billing details for Kisinia staff/admin only"
+    },
+    "/restaurants/{restaurantId}/menuCategories/{categoryId}": {
+      "schema": { "$ref": "#/entities/MenuCategory" },
+      "description": "Kisinia menu categories"
+    },
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/Category" },
+      "description": "Menu category cards managed by Kisinia staff"
+    },
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Kisinia Restaurant menu dishes"
+    },
+    "/carts/{userId}": {
+      "schema": { "$ref": "#/entities/Cart" },
+      "description": "Persistent shopping cart owned by a single customer"
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Customer orders visible only to order customer and Kisinia staff"
+    },
+    "/reservations/{reservationId}": {
+      "schema": { "$ref": "#/entities/Reservation" },
+      "description": "Table reservations and advance meal selections visible only to the reservation customer and Kisinia staff"
+    },
+    "/payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/Payment" },
+      "description": "Payment records visible only to order customer and Kisinia staff"
+    },
+    "/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/Review" },
+      "description": "Customer reviews for completed orders"
+    },
+    "/promotions/{promoId}": {
+      "schema": { "$ref": "#/entities/Promotion" },
+      "description": "Special offers and promotions managed by Kisinia staff"
+    },
+    "/gallery/{photoId}": {
+      "schema": { "$ref": "#/entities/GalleryPhoto" },
+      "description": "Categorized restaurant gallery photos managed by Kisinia staff"
+    },
+    "/instagramPosts/{postId}": {
+      "schema": { "$ref": "#/entities/InstagramPost" },
+      "description": "Instagram posts, reels, and video links managed by Kisinia staff"
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/PlatformSettings" },
+      "description": "Kisinia Restaurant profile, story, contact info, and social links"
+    }
+  }
+}

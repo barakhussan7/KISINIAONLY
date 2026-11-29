@@ -1,0 +1,390 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Explore Restaurants — Msosi Chap</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="aa6b46af667702e7===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'deep-forest-green': '#145C42',
+        'warm-golden-yellow': '#F5B942',
+        'warm-off-white': '#FAF9F5',
+        'dark-charcoal': '#202522',
+        'fresh-green': '#22A06B',
+        'light-primary': '#145C42',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#DDF0E8',
+        'light-on-primary-container': '#0B3B2A',
+        'light-secondary': '#F5B942',
+        'light-on-secondary': '#202522',
+        'light-secondary-container': '#FEF3D6',
+        'light-on-secondary-container': '#422D00',
+        'light-tertiary': '#006C45',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#C0FFD8',
+        'light-on-tertiary-container': '#002112',
+        'light-surface': '#FAF9F5',
+        'light-on-surface': '#202522',
+        'light-surface-variant': '#EDEBE4',
+        'light-on-surface-variant': '#5A605C',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F4F3EE',
+        'light-surface-container': '#EDEBE4',
+        'light-surface-container-high': '#E5E3DB',
+        'light-outline': '#737874',
+        'light-outline-variant': '#DFE4DF',
+        'light-success': '#1E7E4E',
+        'light-on-success': '#FFFFFF',
+        'light-success-container': '#DDF0E8',
+        'light-on-success-container': '#0B3B2A',
+        'light-warning': '#D97706',
+        'light-on-warning': '#2A2A2A',
+        'light-warning-container': '#FEF3D6',
+        'light-on-warning-container': '#422D00',
+        'light-error': '#C53030',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#410003',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+        'mobile-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Rubik"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-0.75px', fontWeight: '800' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-sm': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;family=Rubik:wght@400;500;600&amp;family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col">
+
+    <!-- Shared Customer Header -->
+    <header class="sticky top-0 z-30 bg-light-surface-container-lowest border-b border-light-outline-variant">
+      <div class="max-w-[1280px] mx-auto px-page-margin h-20 flex items-center justify-between gap-gutter-lg">
+        <div class="flex items-center gap-gutter-lg shrink-0">
+          <a href="#" class="flex items-center gap-gutter-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-md">
+            <span class="inline-flex items-center justify-center w-10 h-10 rounded-md bg-light-primary text-light-on-primary">
+              <span class="material-symbols-outlined text-[22px]" aria-hidden="true">restaurant</span>
+            </span>
+            <span data-design-text-token="title-lg" class="font-headline text-title-lg text-light-primary tracking-tight">Msosi Chap</span>
+          </a>
+
+          <button type="button" class="hidden lg:inline-flex items-center gap-gutter-xs px-gutter-md py-2 rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px] text-light-primary" aria-hidden="true">location_on</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Dar es Salaam, Masaki</span>
+            <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant" aria-hidden="true">expand_more</span>
+          </button>
+        </div>
+
+        <div class="flex-1 max-w-md">
+          <label class="relative flex items-center w-full">
+            <span class="material-symbols-outlined absolute left-3.5 text-[20px] text-light-outline pointer-events-none" aria-hidden="true">search</span>
+            <input type="search" placeholder="What are you craving today?" aria-label="Search restaurants or meals" class="w-full rounded-full border border-light-outline-variant bg-light-surface-container-low pl-10 pr-gutter-md py-2.5 font-body text-body-md text-light-on-surface placeholder:text-light-outline focus:bg-light-surface-container-lowest focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none">
+          </label>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm shrink-0">
+          <a href="#" class="px-gutter-md py-2.5 rounded-full text-light-on-surface hover:bg-light-surface-container-low font-label text-label-lg transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Log in</span>
+          </a>
+          <a href="#" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center px-gutter-lg py-2.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg shadow-sm hover:bg-light-tertiary transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Sign Up</span>
+          </a>
+          <a href="#" aria-label="Shopping cart with 3 items" class="relative inline-flex items-center justify-center w-11 h-11 rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">shopping_bag</span>
+            <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" aria-hidden="true" class="absolute -top-1 -right-1 inline-flex items-center justify-center min-w-[20px] h-[20px] px-1 rounded-full bg-light-secondary text-light-on-secondary font-label text-label-sm tabular-nums">
+              <span data-design-text-token="label-sm">3</span>
+            </span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-[1280px] w-full mx-auto px-page-margin py-gutter-xl">
+      <!-- Page Title + Sort Bar -->
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md mb-gutter-xl">
+        <div>
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface">Restaurants in Dar es Salaam</h1>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Showing 6 verified kitchens ready to prepare your order.</p>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm">
+          <label for="sort-select" class="font-label text-label-md text-light-on-surface-variant">Sort by:</label>
+          <select id="sort-select" class="rounded-full border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-2 font-label text-label-md text-light-on-surface focus:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary focus:outline-none">
+            <option>Recommended</option>
+            <option>Fastest preparation</option>
+            <option>Lowest minimum order</option>
+            <option>Highest rated</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Filter Bar + Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+        <!-- Filters Sidebar -->
+        <aside class="lg:col-span-3 bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-lg">
+          <div class="flex items-center justify-between">
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Filters</h2>
+            <button type="button" class="font-label text-label-md text-light-primary hover:underline">Reset</button>
+          </div>
+
+          <!-- Availability -->
+          <div class="flex flex-col gap-gutter-sm">
+            <h3 data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Availability</h3>
+            <label class="flex items-center gap-gutter-sm cursor-pointer">
+              <input type="checkbox" checked class="rounded border-light-outline text-light-primary focus:ring-light-primary">
+              <span class="font-body text-body-md text-light-on-surface">Open Now only</span>
+            </label>
+          </div>
+
+          <!-- Cuisine -->
+          <div class="flex flex-col gap-gutter-sm border-t border-light-outline-variant pt-gutter-md">
+            <h3 data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Cuisine</h3>
+            <label class="flex items-center gap-gutter-sm cursor-pointer">
+              <input type="checkbox" checked class="rounded border-light-outline text-light-primary focus:ring-light-primary">
+              <span class="font-body text-body-md text-light-on-surface">Swahili &amp; Coastal</span>
+            </label>
+            <label class="flex items-center gap-gutter-sm cursor-pointer">
+              <input type="checkbox" class="rounded border-light-outline text-light-primary focus:ring-light-primary">
+              <span class="font-body text-body-md text-light-on-surface">Nyama Choma &amp; Grill</span>
+            </label>
+            <label class="flex items-center gap-gutter-sm cursor-pointer">
+              <input type="checkbox" class="rounded border-light-outline text-light-primary focus:ring-light-primary">
+              <span class="font-body text-body-md text-light-on-surface">Burgers &amp; Fast Food</span>
+            </label>
+            <label class="flex items-center gap-gutter-sm cursor-pointer">
+              <input type="checkbox" class="rounded border-light-outline text-light-primary focus:ring-light-primary">
+              <span class="font-body text-body-md text-light-on-surface">Indian &amp; Biryani</span>
+            </label>
+          </div>
+
+          <!-- Price Tier -->
+          <div class="flex flex-col gap-gutter-sm border-t border-light-outline-variant pt-gutter-md">
+            <h3 data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Price range</h3>
+            <div class="flex items-center gap-gutter-xs">
+              <button type="button" class="flex-1 py-1.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-md">All</button>
+              <button type="button" class="flex-1 py-1.5 rounded-full bg-light-surface-container-low text-light-on-surface font-label text-label-md">$</button>
+              <button type="button" class="flex-1 py-1.5 rounded-full bg-light-surface-container-low text-light-on-surface font-label text-label-md">$$</button>
+              <button type="button" class="flex-1 py-1.5 rounded-full bg-light-surface-container-low text-light-on-surface font-label text-label-md">$$$</button>
+            </div>
+          </div>
+
+          <!-- Popularity -->
+          <div class="flex flex-col gap-gutter-sm border-t border-light-outline-variant pt-gutter-md">
+            <h3 data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Popularity</h3>
+            <label class="flex items-center gap-gutter-sm cursor-pointer">
+              <input type="radio" name="pop" checked class="border-light-outline text-light-primary focus:ring-light-primary">
+              <span class="font-body text-body-md text-light-on-surface">4.5★ &amp; above</span>
+            </label>
+            <label class="flex items-center gap-gutter-sm cursor-pointer">
+              <input type="radio" name="pop" class="border-light-outline text-light-primary focus:ring-light-primary">
+              <span class="font-body text-body-md text-light-on-surface">Most ordered this week</span>
+            </label>
+          </div>
+        </aside>
+
+        <!-- Restaurant Cards Grid -->
+        <div class="lg:col-span-9 grid grid-cols-1 md:grid-cols-2 gap-gutter-lg items-stretch">
+          <!-- Card 1 -->
+          <a href="#" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="group bg-light-surface-container-lowest rounded-lg border border-light-outline-variant shadow-sm hover:shadow-md transition-shadow duration-state-change overflow-hidden flex flex-col h-full">
+            <div class="relative h-44">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrD-Im8V39nmZJkHoZX1wvVhMzso1c4YfUx-gZbSwGkNv8W8TmCP7k9nVNhvkIMqbsxzBObjKos1HeIl8ekbHFoE32SUfPaIcZwwuWTTRAPRWpKm2y3MVdo1Vs-Lznq1vDGXXhNBdfkuX-cBXpzu3rjztf4vyrdoZBuduTsyRss091cpSoCdc0bDb3wOFdYdk2wg3sg2ew12mRkUO8suZnOJLbOaY9OY8X65_4U6-W5X2LKR-2fw7jvlx9xsJW4" alt="Zanzibar Grill House" class="w-full h-full object-cover" data-stitch-original-src="dfff5a7d6eb44fa8===../../images/rest_zanzibar_cover.jpg">
+              <span class="absolute top-3 left-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-light-success-container text-light-on-success-container font-label text-label-md">
+                <span class="w-2 h-2 rounded-full bg-light-success" aria-hidden="true"></span>
+                Open Now
+              </span>
+            </div>
+            <div class="p-gutter-lg flex-1 flex flex-col justify-between gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between">
+                  <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface group-hover:text-light-primary">Zanzibar Grill House</h2>
+                  <span class="inline-flex items-center gap-1 font-label text-label-md tabular-nums">
+                    <span class="material-symbols-outlined text-[16px] text-light-secondary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                    4.9
+                  </span>
+                </div>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Charcoal-grilled red snapper, coconut biriani, and coastal Swahili platters.</p>
+                <span class="self-start mt-1 px-2.5 py-0.5 rounded-full bg-light-surface-container-low font-label text-label-sm text-light-on-surface-variant">Coastal Swahili</span>
+              </div>
+              <div class="flex items-center justify-between pt-gutter-sm border-t border-light-outline-variant font-label text-label-md text-light-on-surface-variant tabular-nums">
+                <span>25–35 min prep</span>
+                <span>Min. TZS 10,000</span>
+              </div>
+            </div>
+          </a>
+
+          <!-- Card 2 -->
+          <a href="#" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="group bg-light-surface-container-lowest rounded-lg border border-light-outline-variant shadow-sm hover:shadow-md transition-shadow duration-state-change overflow-hidden flex flex-col h-full">
+            <div class="relative h-44">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBSEirFTE9aWQjZd4qd3hL72oeA_IOvuqmPYHVaSRqisTrbcS3R7YUhVkNfO0lzOahsJ8ekcfVgWxsNp9JYD3Ek0KRvdDcDDWqv8oTSaW_a7OXU3AWUHLv2y1yBA0N9rN_7J1M3mOOwjoscKKAOqazT4a5Ce3-84j-EuEWe1jUaUGexfbCq4oBANuSkOQhhbUcnqEzexKK-vPpT1LXvts-SWTzzrw4IzBOL4HrVwYTpiu0kSOdSty2HSGXQNAE" alt="Kariakoo Spice Kitchen" class="w-full h-full object-cover" data-stitch-original-src="d6c90484b186b743===../../images/rest_kariakoo_cover.jpg">
+              <span class="absolute top-3 left-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-light-success-container text-light-on-success-container font-label text-label-md">
+                <span class="w-2 h-2 rounded-full bg-light-success" aria-hidden="true"></span>
+                Open Now
+              </span>
+            </div>
+            <div class="p-gutter-lg flex-1 flex flex-col justify-between gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between">
+                  <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface group-hover:text-light-primary">Kariakoo Spice Kitchen</h2>
+                  <span class="inline-flex items-center gap-1 font-label text-label-md tabular-nums">
+                    <span class="material-symbols-outlined text-[16px] text-light-secondary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                    4.8
+                  </span>
+                </div>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Authentic beef pilau, chicken biryani, and slow-cooked local stews.</p>
+                <span class="self-start mt-1 px-2.5 py-0.5 rounded-full bg-light-surface-container-low font-label text-label-sm text-light-on-surface-variant">Indian &amp; Biryani</span>
+              </div>
+              <div class="flex items-center justify-between pt-gutter-sm border-t border-light-outline-variant font-label text-label-md text-light-on-surface-variant tabular-nums">
+                <span>20–30 min prep</span>
+                <span>Min. TZS 8,000</span>
+              </div>
+            </div>
+          </a>
+
+          <!-- Card 3 -->
+          <a href="#" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="group bg-light-surface-container-lowest rounded-lg border border-light-outline-variant shadow-sm hover:shadow-md transition-shadow duration-state-change overflow-hidden flex flex-col h-full">
+            <div class="relative h-44">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBRvR9hz5Hc_Jl9wRecWCJ794H1aFnHAkCH19dZojZ6pbn3h4YYW1DqkSlL6guQf0sF1RH-WaLG2_A-SLcpXlZFhTq8NqWDWbXGJ0mbhaBXpAa1h94J0O0d9WLNMMf21rwtzS3x7T6qSwwP6aUigWu9pukW_43BuVojKm4zMVQ0TY-2PYtPsvLuB2nWicLoQ-RkL99tDgs8NRWKUF40hXLaU3G_yJTPpVQ1w7WWeulH6R42ABC89L0piqcI9A" alt="Msasani Burger Co." class="w-full h-full object-cover" data-stitch-original-src="9b31d1ff32597f75===../../images/rest_msasani_cover.jpg">
+              <span class="absolute top-3 left-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-light-success-container text-light-on-success-container font-label text-label-md">
+                <span class="w-2 h-2 rounded-full bg-light-success" aria-hidden="true"></span>
+                Open Now
+              </span>
+            </div>
+            <div class="p-gutter-lg flex-1 flex flex-col justify-between gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between">
+                  <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface group-hover:text-light-primary">Msasani Burger Co.</h2>
+                  <span class="inline-flex items-center gap-1 font-label text-label-md tabular-nums">
+                    <span class="material-symbols-outlined text-[16px] text-light-secondary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                    4.7
+                  </span>
+                </div>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Double smash burgers on brioche buns with crispy masala fries.</p>
+                <span class="self-start mt-1 px-2.5 py-0.5 rounded-full bg-light-surface-container-low font-label text-label-sm text-light-on-surface-variant">Burgers &amp; Fries</span>
+              </div>
+              <div class="flex items-center justify-between pt-gutter-sm border-t border-light-outline-variant font-label text-label-md text-light-on-surface-variant tabular-nums">
+                <span>15–25 min prep</span>
+                <span>Min. TZS 12,000</span>
+              </div>
+            </div>
+          </a>
+
+          <!-- Card 4 (Closed status example) -->
+          <a href="#" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="group bg-light-surface-container-lowest rounded-lg border border-light-outline-variant shadow-sm hover:shadow-md transition-shadow duration-state-change overflow-hidden flex flex-col h-full">
+            <div class="relative h-44">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDZZHr4yjFzVshBTYUXhDVuja_UcSufDziVpBTP9hHD-SJqTAGLiPPOsH6cx4bPtzz9579NKQzqEkOqQ8mMpZRHaLPmcY_U0ETbGlKQMocSqQTooC5VfLWb-_qxkGFWyEl2VoSIUEwjUV6YxjdNGPS0G3eFwhQxDZjloPq-rENhuKRpPQYDls0zrR6KnxRmv6yV_N1Xwxm1IlBZNMNCc7eF3jDrN-Gk9JkRxYYHUfRj_7jAtlVUcTxUaj8ZaLcI" alt="Serengeti Flame" class="w-full h-full object-cover" data-stitch-original-src="cf2b362891ac28d8===../../images/rest_serengeti_cover.jpg">
+              <span class="absolute top-3 left-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-light-error-container text-light-on-error-container font-label text-label-md">
+                Closed • Opens 11:00
+              </span>
+            </div>
+            <div class="p-gutter-lg flex-1 flex flex-col justify-between gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between">
+                  <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface group-hover:text-light-primary">Serengeti Flame</h2>
+                  <span class="inline-flex items-center gap-1 font-label text-label-md tabular-nums">
+                    <span class="material-symbols-outlined text-[16px] text-light-secondary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                    4.8
+                  </span>
+                </div>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Smoky beef mishkaki, nyama choma ribs, and warm chapati.</p>
+                <span class="self-start mt-1 px-2.5 py-0.5 rounded-full bg-light-surface-container-low font-label text-label-sm text-light-on-surface-variant">Nyama Choma</span>
+              </div>
+              <div class="flex items-center justify-between pt-gutter-sm border-t border-light-outline-variant font-label text-label-md text-light-on-surface-variant tabular-nums">
+                <span>30–40 min prep</span>
+                <span>Min. TZS 15,000</span>
+              </div>
+            </div>
+          </a>
+        </div>
+      </div>
+    </main>
+
+    <!-- Shared Customer Footer -->
+    <footer class="bg-light-surface-container-lowest border-t border-light-outline-variant mt-auto">
+      <div class="max-w-[1280px] mx-auto px-page-margin py-gutter-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-gutter-lg">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded-md bg-light-primary text-light-on-primary">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">restaurant</span>
+          </span>
+          <span data-design-text-token="title-md" class="font-headline text-title-md text-light-primary">Msosi Chap</span>
+          <span class="text-light-on-surface-variant font-body text-body-sm ml-gutter-sm">© 2026 Msosi Chap Tanzania</span>
+        </div>
+
+        <nav aria-label="Footer links" class="flex flex-wrap items-center gap-gutter-lg font-label text-label-md text-light-on-surface-variant">
+          <a href="#" class="hover:text-light-primary transition-colors">About</a>
+          <a href="#" class="hover:text-light-primary transition-colors">Contact</a>
+          <a href="#" class="hover:text-light-primary transition-colors">FAQs</a>
+          <a href="#" class="hover:text-light-primary transition-colors">Terms</a>
+          <a href="#" class="hover:text-light-primary transition-colors">Instagram</a>
+          <a href="#" class="hover:text-light-primary transition-colors">X (Twitter)</a>
+        </nav>
+      </div>
+    </footer>
+
+  </div>
+
+
+</body></html>
