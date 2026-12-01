@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Pencil, Plus, Trash2 } from 'lucide-react';
+import { AlertCircle, Pencil, Plus, Trash2, X } from 'lucide-react';
 import { IMAGES, formatTZS } from '../../data/seedData';
 import { useStore } from '../../context/StoreContext';
 import { DishAddon, GlobalCategory, Product } from '../../types';
@@ -19,9 +19,12 @@ export const StaffMenuTab: React.FC = () => {
   } = useStore();
 
   // Category CRUD state
+  const [editingCat, setEditingCat] = useState<GlobalCategory | null>(null);
   const [catName, setCatName] = useState('');
   const [catDesc, setCatDesc] = useState('');
   const [catOrder, setCatOrder] = useState('1');
+  const [savingCat, setSavingCat] = useState(false);
+  const [catError, setCatError] = useState<string | null>(null);
 
   // Dish modal/editor state
   const [editingDish, setEditingDish] = useState<Product | null>(null);
@@ -38,6 +41,23 @@ export const StaffMenuTab: React.FC = () => {
   const [addonName, setAddonName] = useState('');
   const [addonPrice, setAddonPrice] = useState('3000');
   const [saving, setSaving] = useState(false);
+  const [dishError, setDishError] = useState<string | null>(null);
+
+  const resetCategoryForm = () => {
+    setEditingCat(null);
+    setCatName('');
+    setCatDesc('');
+    setCatOrder(String(categories.length + 1));
+    setCatError(null);
+  };
+
+  const startEditCategory = (cat: GlobalCategory) => {
+    setEditingCat(cat);
+    setCatName(cat.name || '');
+    setCatDesc(cat.description || '');
+    setCatOrder(String(cat.sortOrder ?? 1));
+    setCatError(null);
+  };
 
   const openNewDish = () => {
     setEditingDish(null);
@@ -50,6 +70,7 @@ export const StaffMenuTab: React.FC = () => {
     setDishAvailable(true);
     setDishFeatured(false);
     setDishAddons([]);
+    setDishError(null);
     setShowDishForm(true);
   };
 
@@ -64,28 +85,39 @@ export const StaffMenuTab: React.FC = () => {
     setDishAvailable(p.available);
     setDishFeatured(p.featured);
     setDishAddons(p.addOns || []);
+    setDishError(null);
     setShowDishForm(true);
   };
 
   const handleSaveCategory = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!catName.trim()) return;
-    const slug = catName
-      .trim()
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/^-|-$/g, '');
-    const cat: GlobalCategory = {
-      id: `cat-${slug || Date.now()}`,
-      name: catName.trim(),
-      image: IMAGES.specialPlatter,
-      description: catDesc.trim() || `${catName.trim()} dishes from Kisinia Restaurant`,
-      active: true,
-      sortOrder: Math.max(0, Number(catOrder) || 1),
-    };
-    await saveGlobalCategory(cat);
-    setCatName('');
-    setCatDesc('');
+    setCatError(null);
+    setSavingCat(true);
+    try {
+      const slug = catName
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '');
+      const cat: GlobalCategory = {
+        id: editingCat?.id || `cat-${slug || Date.now()}`,
+        name: catName.trim(),
+        image: editingCat?.image || IMAGES.specialPlatter,
+        ...(editingCat?.imagePath ? { imagePath: editingCat.imagePath } : {}),
+        description: catDesc.trim() || `${catName.trim()} dishes from Kisinia Restaurant`,
+        active: editingCat?.active ?? true,
+        sortOrder: Math.max(0, Number(catOrder) || editingCat?.sortOrder || 1),
+      };
+      await saveGlobalCategory(cat);
+      resetCategoryForm();
+    } catch (err) {
+      setCatError(
+        err instanceof Error ? err.message : 'Failed to save category. Your edits are still here.'
+      );
+    } finally {
+      setSavingCat(false);
+    }
   };
 
   const handleAddAddon = () => {
@@ -103,6 +135,7 @@ export const StaffMenuTab: React.FC = () => {
 
   const handleSaveDish = async (e: React.FormEvent) => {
     e.preventDefault();
+    setDishError(null);
     setSaving(true);
     try {
       const cat = categories.find((c) => c.id === dishCatId);
@@ -123,6 +156,10 @@ export const StaffMenuTab: React.FC = () => {
         editingDish?.id
       );
       setShowDishForm(false);
+    } catch (err) {
+      setDishError(
+        err instanceof Error ? err.message : 'Failed to save dish. Please try again.'
+      );
     } finally {
       setSaving(false);
     }
@@ -131,7 +168,7 @@ export const StaffMenuTab: React.FC = () => {
   return (
     <div className="flex flex-col gap-8">
       {/* Categories Section */}
-      <section className="bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-6 flex flex-col gap-5">
+      <section className="bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-4 sm:p-6 flex flex-col gap-5">
         <div>
           <h2 className="font-headline text-headline-sm text-[#171414]">
             Menu Categories ({categories.length})
@@ -140,6 +177,16 @@ export const StaffMenuTab: React.FC = () => {
             Organize Kisinia dishes into clear menu sections.
           </p>
         </div>
+
+        {catError && (
+          <div
+            role="alert"
+            className="p-3 rounded-lg bg-light-error-container text-light-on-error-container font-body text-body-sm flex items-start gap-2"
+          >
+            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+            <span>{catError}</span>
+          </div>
+        )}
 
         <form onSubmit={handleSaveCategory} className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
           <label className="sm:col-span-4 flex flex-col gap-1">
@@ -153,7 +200,7 @@ export const StaffMenuTab: React.FC = () => {
               className="w-full rounded-lg border border-light-outline-variant bg-light-surface-container-low px-3 py-2 font-body text-body-sm"
             />
           </label>
-          <label className="sm:col-span-5 flex flex-col gap-1">
+          <label className="sm:col-span-4 flex flex-col gap-1">
             <span className="font-label text-label-sm">Short Description</span>
             <input
               type="text"
@@ -173,25 +220,57 @@ export const StaffMenuTab: React.FC = () => {
               className="w-full rounded-lg border border-light-outline-variant bg-light-surface-container-low px-3 py-2 font-body text-body-sm tabular-nums"
             />
           </label>
-          <button
-            type="submit"
-            className="sm:col-span-2 py-2.5 px-4 rounded-lg bg-[#38251F] text-[#FFF8F5] font-label text-label-md hover:bg-[#171414]"
-          >
-            Add Category
-          </button>
+          <div className="sm:col-span-3 flex gap-2">
+            <button
+              type="submit"
+              disabled={savingCat}
+              className="flex-1 py-2.5 px-4 rounded-lg bg-[#38251F] text-[#FFF8F5] font-label text-label-md hover:bg-[#171414] disabled:opacity-50"
+            >
+              {savingCat
+                ? 'Saving...'
+                : editingCat
+                ? 'Update Category'
+                : 'Add Category'}
+            </button>
+            {editingCat && (
+              <button
+                type="button"
+                onClick={resetCategoryForm}
+                aria-label="Cancel editing category"
+                className="p-2.5 rounded-lg border border-light-outline-variant hover:bg-light-surface-container-low"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            )}
+          </div>
         </form>
 
         <div className="flex flex-wrap gap-2">
           {categories.map((cat) => (
             <div
               key={cat.id}
-              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-light-outline-variant bg-light-surface-container-low"
+              className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border ${
+                editingCat?.id === cat.id
+                  ? 'border-[#38251F] bg-[#FDF2EE]'
+                  : 'border-light-outline-variant bg-light-surface-container-low'
+              }`}
             >
               <span className="font-label text-label-md text-[#171414]">{cat.name}</span>
               <button
                 type="button"
+                aria-label={`Edit ${cat.name}`}
+                onClick={() => startEditCategory(cat)}
+                className="text-[#38251F] hover:opacity-75"
+              >
+                <Pencil className="w-3.5 h-3.5" />
+              </button>
+              <button
+                type="button"
                 aria-label={`Delete ${cat.name}`}
-                onClick={() => void deleteGlobalCategory(cat.id)}
+                onClick={() => {
+                  if (editingCat?.id === cat.id) resetCategoryForm();
+                  void deleteGlobalCategory(cat.id).catch(() => {});
+                }}
                 className="text-light-error hover:opacity-75"
               >
                 <Trash2 className="w-3.5 h-3.5" />
@@ -202,7 +281,7 @@ export const StaffMenuTab: React.FC = () => {
       </section>
 
       {/* Dishes Section */}
-      <section className="bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-6 flex flex-col gap-5">
+      <section className="bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-4 sm:p-6 flex flex-col gap-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="font-headline text-headline-sm text-[#171414]">
@@ -226,19 +305,19 @@ export const StaffMenuTab: React.FC = () => {
           {products.map((dish) => (
             <article
               key={dish.id}
-              className="p-4 rounded-xl border border-light-outline-variant flex gap-4 justify-between items-start"
+              className="p-3.5 sm:p-4 rounded-xl border border-light-outline-variant flex gap-3 sm:gap-4 justify-between items-start"
             >
-              <div className="flex gap-3 min-w-0">
+              <div className="flex gap-3 min-w-0 flex-1">
                 <SafeImage
                   src={dish.image}
                   alt={dish.name}
-                  className="w-20 h-20 rounded-lg object-cover shrink-0"
+                  className="w-16 h-16 sm:w-20 sm:h-20 rounded-lg object-cover shrink-0"
                 />
-                <div className="flex flex-col gap-1 min-w-0">
-                  <span className="font-label text-label-sm text-[#5E4E4A]">
+                <div className="flex flex-col gap-1 min-w-0 flex-1">
+                  <span className="font-label text-label-sm text-[#5E4E4A] break-words">
                     {dish.categoryName} {dish.featured ? '· Featured' : ''}
                   </span>
-                  <h3 className="font-headline text-title-lg text-[#171414] truncate">
+                  <h3 className="font-headline text-title-lg text-[#171414] break-words">
                     {dish.name}
                   </h3>
                   <span className="font-mono text-title-sm text-[#38251F] tabular-nums">
@@ -282,11 +361,21 @@ export const StaffMenuTab: React.FC = () => {
 
       {/* Dish Modal */}
       {showDishForm && (
-        <div className="fixed inset-0 z-50 bg-[#171414]/65 flex items-center justify-center p-4">
-          <div className="bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-6 max-w-2xl w-full max-h-[90vh] overflow-y-auto flex flex-col gap-5">
+        <div className="fixed inset-0 z-50 bg-[#171414]/65 flex items-center justify-center p-3 sm:p-4">
+          <div className="bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-4 sm:p-6 max-w-2xl w-full max-h-[90dvh] overflow-y-auto flex flex-col gap-5">
             <h2 className="font-headline text-headline-sm">
               {editingDish ? `Edit "${editingDish.name}"` : 'Add New Kisinia Dish'}
             </h2>
+
+            {dishError && (
+              <div
+                role="alert"
+                className="p-3 rounded-lg bg-light-error-container text-light-on-error-container font-body text-body-sm flex items-start gap-2"
+              >
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                <span>{dishError}</span>
+              </div>
+            )}
 
             <form onSubmit={handleSaveDish} className="flex flex-col gap-4">
               <ImageUploader
@@ -343,7 +432,7 @@ export const StaffMenuTab: React.FC = () => {
                   />
                 </label>
 
-                <div className="flex items-center gap-5 pt-4">
+                <div className="flex flex-wrap items-center gap-4 pt-1 sm:pt-4">
                   <label className="inline-flex items-center gap-2 font-body text-body-md">
                     <input
                       type="checkbox"
@@ -385,7 +474,7 @@ export const StaffMenuTab: React.FC = () => {
                     value={addonName}
                     onChange={(e) => setAddonName(e.target.value)}
                     placeholder="Extra item name"
-                    className="flex-1 min-w-[180px] rounded-lg border border-light-outline-variant bg-light-surface-container-low px-3 py-2 font-body text-body-sm"
+                    className="w-full sm:flex-1 sm:min-w-[180px] rounded-lg border border-light-outline-variant bg-light-surface-container-low px-3 py-2 font-body text-body-sm"
                   />
                   <input
                     type="number"
@@ -393,12 +482,12 @@ export const StaffMenuTab: React.FC = () => {
                     value={addonPrice}
                     onChange={(e) => setAddonPrice(e.target.value)}
                     placeholder="TZS"
-                    className="w-28 rounded-lg border border-light-outline-variant bg-light-surface-container-low px-3 py-2 font-mono text-body-sm tabular-nums"
+                    className="flex-1 sm:flex-none sm:w-28 rounded-lg border border-light-outline-variant bg-light-surface-container-low px-3 py-2 font-mono text-body-sm tabular-nums"
                   />
                   <button
                     type="button"
                     onClick={handleAddAddon}
-                    className="px-4 py-2 rounded-lg border border-light-outline-variant font-label text-label-sm hover:bg-light-surface-container"
+                    className="px-4 py-2 rounded-lg border border-light-outline-variant font-label text-label-sm hover:bg-light-surface-container shrink-0"
                   >
                     + Add Extra
                   </button>
@@ -424,7 +513,7 @@ export const StaffMenuTab: React.FC = () => {
                 )}
               </div>
 
-              <div className="flex justify-end gap-2 pt-2">
+              <div className="flex flex-wrap justify-end gap-2 pt-2">
                 <button
                   type="button"
                   onClick={() => setShowDishForm(false)}

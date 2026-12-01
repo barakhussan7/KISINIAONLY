@@ -28,6 +28,7 @@ import {
   type PaymentMethodCode,
 } from './payments.ts';
 import {
+  STAFF_TOKEN_TTL_SECONDS,
   deleteCategoryInStore,
   deleteGalleryPhotoInStore,
   deleteInstagramPostInStore,
@@ -492,6 +493,13 @@ export async function createApiApp(): Promise<express.Express> {
   });
 
   app.use('/api', generalApiLimiter);
+  app.use('/api', (_req, res, next) => {
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
+    res.setHeader('Surrogate-Control', 'no-store');
+    next();
+  });
 
   if (isSupabaseStorageConfigured()) {
     ensureStorageBuckets().catch((err) => {
@@ -589,7 +597,7 @@ export async function createApiApp(): Promise<express.Express> {
       }
       res.setHeader(
         'Set-Cookie',
-        buildStaffSessionCookie(result.token, 60 * 60 * 24, { isHttps: isHttpsRequest(req) })
+        buildStaffSessionCookie(result.token, STAFF_TOKEN_TTL_SECONDS, { isHttps: isHttpsRequest(req) })
       );
       res.json(result);
     } catch (err) {
@@ -662,7 +670,7 @@ export async function createApiApp(): Promise<express.Express> {
         });
         res.setHeader(
           'Set-Cookie',
-          buildStaffSessionCookie(updated.token, 60 * 60 * 24, { isHttps: isHttpsRequest(req) })
+          buildStaffSessionCookie(updated.token, STAFF_TOKEN_TTL_SECONDS, { isHttps: isHttpsRequest(req) })
         );
         res.json(updated);
       } catch (err) {
@@ -1008,19 +1016,23 @@ export async function createApiApp(): Promise<express.Express> {
         promotions?: Array<Record<string, unknown>>;
         galleryPhotos?: Array<Record<string, unknown>>;
         instagramPosts?: Array<Record<string, unknown>>;
+        overwriteExisting?: boolean;
       };
       if (!body || !body.settings || !Array.isArray(body.products) || !Array.isArray(body.categories)) {
         res.status(400).json({ error: 'Valid Kisinia starter bundle is required' });
         return;
       }
-      await seedBundleInStore({
-        settings: body.settings,
-        categories: body.categories,
-        products: body.products,
-        promotions: Array.isArray(body.promotions) ? body.promotions : [],
-        galleryPhotos: Array.isArray(body.galleryPhotos) ? body.galleryPhotos : [],
-        instagramPosts: Array.isArray(body.instagramPosts) ? body.instagramPosts : [],
-      });
+      await seedBundleInStore(
+        {
+          settings: body.settings,
+          categories: body.categories,
+          products: body.products,
+          promotions: Array.isArray(body.promotions) ? body.promotions : [],
+          galleryPhotos: Array.isArray(body.galleryPhotos) ? body.galleryPhotos : [],
+          instagramPosts: Array.isArray(body.instagramPosts) ? body.instagramPosts : [],
+        },
+        { overwriteExisting: Boolean(body.overwriteExisting) }
+      );
       res.json({ ok: true });
     } catch (err) {
       next(err);
@@ -1518,10 +1530,9 @@ export async function createApiApp(): Promise<express.Express> {
 
         // 4. Persist to server store for immediate Staff Portal visibility and commit to Firestore when provisioned
         const nowIso = new Date().toISOString();
-        await recordPlacedOrderInStore(
-          { ...orderPayload, createdAt: nowIso, updatedAt: nowIso },
-          { ...paymentPayload, createdAt: nowIso, updatedAt: nowIso }
-        );
+        const savedOrder = { ...orderPayload, createdAt: nowIso, updatedAt: nowIso };
+        const savedPayment = { ...paymentPayload, createdAt: nowIso, updatedAt: nowIso };
+        await recordPlacedOrderInStore(savedOrder, savedPayment);
 
         if (firestoreRestaurant) {
           await commitFirestoreWrites(
@@ -1556,6 +1567,8 @@ export async function createApiApp(): Promise<express.Express> {
           restaurantEarnings,
           total,
           payment: paymentInit,
+          orderRecord: savedOrder,
+          paymentRecord: savedPayment,
         });
       } catch (err) {
         res.status(400).json({ error: err instanceof Error ? err.message : 'Order creation failed' });

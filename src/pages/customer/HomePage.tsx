@@ -64,9 +64,9 @@ export const HomePage: React.FC = () => {
 
       {/* 1. Editorial Hero Showcase */}
       <section className="bg-[#38251F] text-[#FFF8F5]">
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-page-margin py-12 lg:py-16 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-stretch">
-          <div className="lg:col-span-6 flex flex-col justify-center gap-6">
-            <div className="flex flex-wrap items-center gap-2 text-body-sm text-[#E8B8BC]">
+        <div className="max-w-[1280px] mx-auto px-4 sm:px-page-margin py-8 sm:py-12 lg:py-16 grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-12 items-stretch">
+          <div className="lg:col-span-6 flex flex-col justify-center gap-5 sm:gap-6">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-body-sm text-[#E8B8BC]">
               <span>
                 {kisiniaRestaurant.isOpen ? t.home.openBadge : t.home.closedBadge}
               </span>
@@ -88,11 +88,11 @@ export const HomePage: React.FC = () => {
                 'Savor shared Kisinia platters, Indian Ocean red snapper, saffron biryani, and flame-grilled cuts crafted fresh daily.'}
             </p>
 
-            <div className="flex flex-wrap items-center gap-3 pt-1">
+            <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 pt-1">
               <button
                 type="button"
                 onClick={() => navigate({ view: 'menu' })}
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-[#E8B8BC] text-[#171414] font-label text-label-lg hover:bg-[#FFF8F5] transition-colors whitespace-nowrap"
+                className="inline-flex items-center justify-center gap-2 px-5 sm:px-6 py-2.5 sm:py-3 rounded-lg bg-[#E8B8BC] text-[#171414] font-label text-label-md sm:text-label-lg hover:bg-[#FFF8F5] transition-colors whitespace-nowrap"
               >
                 <span>{t.home.orderNow}</span>
                 <ArrowRight className="w-4 h-4" />
@@ -100,7 +100,7 @@ export const HomePage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => navigate({ view: 'reserve' })}
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-[#FFF8F5] text-[#171414] font-label text-label-lg hover:bg-[#E8B8BC] transition-colors whitespace-nowrap"
+                className="inline-flex items-center justify-center gap-2 px-5 sm:px-6 py-2.5 sm:py-3 rounded-lg bg-[#FFF8F5] text-[#171414] font-label text-label-md sm:text-label-lg hover:bg-[#E8B8BC] transition-colors whitespace-nowrap"
               >
                 <CalendarDays className="w-4 h-4" />
                 <span>{t.home.reserveTable}</span>
@@ -108,13 +108,13 @@ export const HomePage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => navigate({ view: 'menu' })}
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-lg border border-[#E8B8BC]/40 text-[#FFF8F5] font-label text-label-lg hover:bg-[#4B342D] transition-colors whitespace-nowrap"
+                className="inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 sm:py-3 rounded-lg border border-[#E8B8BC]/40 text-[#FFF8F5] font-label text-label-md sm:text-label-lg hover:bg-[#4B342D] transition-colors whitespace-nowrap"
               >
                 {t.home.exploreMenu}
               </button>
             </div>
 
-            <div className="pt-4 border-t border-[#E8B8BC]/20 flex flex-wrap items-center gap-6 text-body-sm text-[#EAD9D6]">
+            <div className="pt-4 border-t border-[#E8B8BC]/20 flex flex-wrap items-center gap-x-4 gap-y-2 text-body-sm text-[#EAD9D6]">
               <span className="tabular-nums">
                 Prep {kisiniaRestaurant.prepTime}
               </span>
@@ -140,7 +140,7 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* 2. Featured Dishes */}
-      <section className="max-w-[1280px] mx-auto w-full px-4 sm:px-page-margin py-14 flex flex-col gap-8">
+      <section className="max-w-[1280px] mx-auto w-full px-4 sm:px-page-margin py-10 sm:py-14 flex flex-col gap-6 sm:gap-8">
         <div className="flex flex-wrap items-end justify-between gap-4 border-b border-light-outline-variant pb-4">
           <div className="flex flex-col gap-1">
             <h2 className="font-headline text-headline-lg text-[#171414]">
@@ -227,7 +227,7 @@ export const HomePage: React.FC = () => {
       {/* 3. Active Special Offers Preview (automatically hidden if none active) */}
       {previewOffers.length > 0 && (
         <section className="bg-[#FDF2EE] border-y border-light-outline-variant">
-          <div className="max-w-[1280px] mx-auto px-4 sm:px-page-margin py-14 flex flex-col gap-8">
+          <div className="max-w-[1280px] mx-auto px-4 sm:px-page-margin py-10 sm:py-14 flex flex-col gap-6 sm:gap-8">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div className="flex flex-col gap-1">
                 <h2 className="font-headline text-headline-lg text-[#171414]">
@@ -323,7 +323,7 @@ export const HomePage: React.FC = () => {
       )}
 
       {/* 4. Gallery Mosaic & About Kisinia */}
-      <section className="max-w-[1280px] mx-auto w-full px-4 sm:px-page-margin py-14 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+      <section className="max-w-[1280px] mx-auto w-full px-4 sm:px-page-margin py-10 sm:py-14 grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 items-center">
         <div className="lg:col-span-6 flex flex-col gap-5">
           <div className="flex items-center gap-3">
             <div className="rounded-lg bg-[#38251F] p-1 border border-[#E8B8BC]/30">
@@ -362,7 +362,7 @@ export const HomePage: React.FC = () => {
           </div>
         </div>
 
-        <div className="lg:col-span-6 grid grid-cols-2 gap-4">
+        <div className="lg:col-span-6 grid grid-cols-2 gap-3 sm:gap-4">
           {(previewGallery.length > 0
             ? previewGallery
             : [
@@ -393,7 +393,7 @@ export const HomePage: React.FC = () => {
 
       {/* 5. Visit & Contact Strip */}
       <section className="bg-[#171414] text-[#FFF8F5] border-t border-[#38251F]">
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-page-margin py-12 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+        <div className="max-w-[1280px] mx-auto px-4 sm:px-page-margin py-10 sm:py-12 flex flex-col lg:flex-row lg:items-center justify-between gap-6 sm:gap-8">
           <div className="flex flex-col gap-2 max-w-xl">
             <h2 className="font-headline text-headline-lg text-[#FFF8F5]">
               {t.home.contactTitle}
@@ -401,32 +401,32 @@ export const HomePage: React.FC = () => {
             <p className="font-body text-body-md text-[#EAD9D6]">
               {t.home.contactSubtitle}
             </p>
-            <div className="flex flex-wrap items-center gap-6 pt-3 text-body-sm text-[#E8B8BC]">
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2.5 pt-3 text-body-sm text-[#E8B8BC]">
               <span className="inline-flex items-center gap-2">
-                <MapPin className="w-4 h-4" />
+                <MapPin className="w-4 h-4 shrink-0" />
                 <span>{kisiniaRestaurant.address}</span>
               </span>
               <span className="inline-flex items-center gap-2">
-                <Clock className="w-4 h-4" />
+                <Clock className="w-4 h-4 shrink-0" />
                 <span>{kisiniaRestaurant.openingHours}</span>
               </span>
               <span className="inline-flex items-center gap-2">
-                <Phone className="w-4 h-4" />
+                <Phone className="w-4 h-4 shrink-0" />
                 <span>{kisiniaRestaurant.phone}</span>
               </span>
               <span className="inline-flex items-center gap-2">
-                <MessageCircle className="w-4 h-4" />
+                <MessageCircle className="w-4 h-4 shrink-0" />
                 <span>WhatsApp: {platformSettings.whatsappNumber || '0685919313'}</span>
               </span>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 shrink-0">
+          <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 shrink-0">
             <a
               href={formatWhatsAppUrl(platformSettings.whatsappNumber || '0685919313')}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-2 px-5 py-3 rounded-lg border border-[#E8B8BC]/40 text-[#E8B8BC] font-label text-label-lg hover:bg-[#38251F] transition-colors"
+              className="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 sm:py-3 rounded-lg border border-[#E8B8BC]/40 text-[#E8B8BC] font-label text-label-md sm:text-label-lg hover:bg-[#38251F] transition-colors"
             >
               <MessageCircle className="w-4 h-4" />
               <span>WhatsApp</span>
@@ -436,7 +436,7 @@ export const HomePage: React.FC = () => {
                 href={platformSettings.instagramUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-lg border border-[#E8B8BC]/40 text-[#E8B8BC] font-label text-label-lg hover:bg-[#38251F] transition-colors"
+                className="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 sm:py-3 rounded-lg border border-[#E8B8BC]/40 text-[#E8B8BC] font-label text-label-md sm:text-label-lg hover:bg-[#38251F] transition-colors"
               >
                 <Instagram className="w-4 h-4" />
                 <span>Instagram</span>
@@ -445,7 +445,7 @@ export const HomePage: React.FC = () => {
             <button
               type="button"
               onClick={() => navigate({ view: 'reserve' })}
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-[#E8B8BC] text-[#171414] font-label text-label-lg hover:bg-[#FFF8F5] transition-colors"
+              className="inline-flex items-center gap-2 px-5 sm:px-6 py-2.5 sm:py-3 rounded-lg bg-[#E8B8BC] text-[#171414] font-label text-label-md sm:text-label-lg hover:bg-[#FFF8F5] transition-colors"
             >
               <CalendarDays className="w-4 h-4" />
               <span>{t.home.reserveTable}</span>
@@ -453,7 +453,7 @@ export const HomePage: React.FC = () => {
             <button
               type="button"
               onClick={() => navigate({ view: 'contact' })}
-              className="px-5 py-3 rounded-lg border border-[#E8B8BC]/40 text-[#FFF8F5] font-label text-label-lg hover:bg-[#38251F] transition-colors"
+              className="px-4 sm:px-5 py-2.5 sm:py-3 rounded-lg border border-[#E8B8BC]/40 text-[#FFF8F5] font-label text-label-md sm:text-label-lg hover:bg-[#38251F] transition-colors"
             >
               {t.home.getDirections}
             </button>

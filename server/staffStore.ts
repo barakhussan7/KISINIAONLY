@@ -444,6 +444,8 @@ export interface StaffTokenPayload {
 
 const revokedTokenIds = new Set<string>();
 
+export const STAFF_TOKEN_TTL_SECONDS = 60 * 60 * 24 * 7; // 7 days
+
 export function buildStaffToken(
   creds: Pick<StoredStaffCredentials, 'username' | 'tokenVersion'>,
   secretOverride?: string,
@@ -455,7 +457,7 @@ export function buildStaffToken(
     ver: creds.tokenVersion,
     jti: crypto.randomBytes(12).toString('hex'),
     iat: nowSeconds,
-    exp: nowSeconds + 60 * 60 * 24, // 24 hours
+    exp: nowSeconds + STAFF_TOKEN_TTL_SECONDS,
   };
   const encodedPayload = Buffer.from(JSON.stringify(payload), 'utf8').toString('base64url');
   const signature = crypto
@@ -1203,14 +1205,93 @@ export async function deleteInstagramPostInStore(id: string): Promise<void> {
   await upsertStoreItem('instagramPosts', id, {}, true);
 }
 
-export async function seedBundleInStore(bundle: {
-  settings: Record<string, unknown>;
-  categories: Array<Record<string, unknown>>;
-  products: Array<Record<string, unknown>>;
-  promotions: Array<Record<string, unknown>>;
-  galleryPhotos: Array<Record<string, unknown>>;
-  instagramPosts: Array<Record<string, unknown>>;
-}): Promise<void> {
+export function mergeSeedBundleIntoSnapshot(
+  current: ServerKisiniaStore,
+  bundle: {
+    settings: Record<string, unknown>;
+    categories: Array<Record<string, unknown>>;
+    products: Array<Record<string, unknown>>;
+    promotions: Array<Record<string, unknown>>;
+    galleryPhotos: Array<Record<string, unknown>>;
+    instagramPosts: Array<Record<string, unknown>>;
+  },
+  options: { overwriteExisting?: boolean; nowIso?: string } = {}
+): ServerKisiniaStore {
+  const overwrite = Boolean(options.overwriteExisting);
+  const now = options.nowIso || new Date().toISOString();
+  const s: ServerKisiniaStore = {
+    ...current,
+    seeded: true,
+    categories: { ...current.categories },
+    deletedCategoryIds: overwrite ? [] : [...current.deletedCategoryIds],
+    products: { ...current.products },
+    deletedProductIds: overwrite ? [] : [...current.deletedProductIds],
+    promotions: { ...current.promotions },
+    deletedPromotionIds: overwrite ? [] : [...current.deletedPromotionIds],
+    gallery: { ...current.gallery },
+    deletedGalleryIds: overwrite ? [] : [...current.deletedGalleryIds],
+    instagramPosts: { ...current.instagramPosts },
+    deletedInstagramIds: overwrite ? [] : [...current.deletedInstagramIds],
+  };
+
+  if (overwrite || !s.settings) {
+    s.settings = { ...bundle.settings, updatedAt: now };
+  }
+  for (const cat of bundle.categories) {
+    if (
+      typeof cat.id === 'string' &&
+      (overwrite || (!s.categories[cat.id] && !s.deletedCategoryIds.includes(cat.id)))
+    ) {
+      s.categories[cat.id] = cat;
+    }
+  }
+  for (const prod of bundle.products) {
+    if (
+      typeof prod.id === 'string' &&
+      (overwrite || (!s.products[prod.id] && !s.deletedProductIds.includes(prod.id)))
+    ) {
+      s.products[prod.id] = { ...prod, createdAt: now, updatedAt: now };
+    }
+  }
+  for (const promo of bundle.promotions) {
+    if (
+      typeof promo.id === 'string' &&
+      (overwrite || (!s.promotions[promo.id] && !s.deletedPromotionIds.includes(promo.id)))
+    ) {
+      s.promotions[promo.id] = { ...promo, createdAt: now, updatedAt: now };
+    }
+  }
+  for (const photo of bundle.galleryPhotos) {
+    if (
+      typeof photo.id === 'string' &&
+      (overwrite || (!s.gallery[photo.id] && !s.deletedGalleryIds.includes(photo.id)))
+    ) {
+      s.gallery[photo.id] = { ...photo, createdAt: now, updatedAt: now };
+    }
+  }
+  for (const post of bundle.instagramPosts) {
+    if (
+      typeof post.id === 'string' &&
+      (overwrite || (!s.instagramPosts[post.id] && !s.deletedInstagramIds.includes(post.id)))
+    ) {
+      s.instagramPosts[post.id] = { ...post, createdAt: now, updatedAt: now };
+    }
+  }
+  return s;
+}
+
+export async function seedBundleInStore(
+  bundle: {
+    settings: Record<string, unknown>;
+    categories: Array<Record<string, unknown>>;
+    products: Array<Record<string, unknown>>;
+    promotions: Array<Record<string, unknown>>;
+    galleryPhotos: Array<Record<string, unknown>>;
+    instagramPosts: Array<Record<string, unknown>>;
+  },
+  options: { overwriteExisting?: boolean } = {}
+): Promise<void> {
+  const overwrite = Boolean(options.overwriteExisting);
   const now = new Date().toISOString();
   const diag = await getStorePersistenceDiagnostics();
   const sb = assertProductionDbReady(
@@ -1286,7 +1367,7 @@ export async function seedBundleInStore(bundle: {
     }
     const { error } = await sb
       .from(TABLE_STORE_ITEMS)
-      .upsert(rows, { onConflict: 'collection,id' });
+      .upsert(rows, { onConflict: 'collection,id', ignoreDuplicates: !overwrite });
     if (!error) {
       return;
     }
@@ -1296,38 +1377,12 @@ export async function seedBundleInStore(bundle: {
     throw new Error(`Failed to seed Kisinia data into Supabase: ${error.message}`);
   }
 
-  const s = readLocalStoreFile() ?? emptyStore();
-  s.seeded = true;
-  s.settings = { ...bundle.settings, updatedAt: now };
-  s.deletedCategoryIds = [];
-  s.deletedProductIds = [];
-  s.deletedPromotionIds = [];
-  s.deletedGalleryIds = [];
-  s.deletedInstagramIds = [];
-  for (const cat of bundle.categories) {
-    if (typeof cat.id === 'string') s.categories[cat.id] = cat;
-  }
-  for (const prod of bundle.products) {
-    if (typeof prod.id === 'string') {
-      s.products[prod.id] = { ...prod, createdAt: now, updatedAt: now };
-    }
-  }
-  for (const promo of bundle.promotions) {
-    if (typeof promo.id === 'string') {
-      s.promotions[promo.id] = { ...promo, createdAt: now, updatedAt: now };
-    }
-  }
-  for (const photo of bundle.galleryPhotos) {
-    if (typeof photo.id === 'string') {
-      s.gallery[photo.id] = { ...photo, createdAt: now, updatedAt: now };
-    }
-  }
-  for (const post of bundle.instagramPosts) {
-    if (typeof post.id === 'string') {
-      s.instagramPosts[post.id] = { ...post, createdAt: now, updatedAt: now };
-    }
-  }
-  writeLocalStore(s);
+  const current = readLocalStoreFile() ?? emptyStore();
+  const merged = mergeSeedBundleIntoSnapshot(current, bundle, {
+    overwriteExisting: overwrite,
+    nowIso: now,
+  });
+  writeLocalStore(merged);
 }
 
 export async function getStoreProductById(

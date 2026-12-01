@@ -11,16 +11,11 @@ export const IMAGES = {
   diningInterior: '/assets/kisinia/dining-interior.jpg',
   terraceEvening: '/assets/kisinia/terrace-evening.jpg',
   specialPlatter: '/assets/kisinia/special-platter.jpg',
-  dishSnapperPilau:
-    'https://lh3.googleusercontent.com/aida/ALJJyrBOouusU0cFsnfr4xyhGt0UfF5XewIzCL5nilfb8bOYneEabSNv_A239LCCwAyBAOSkvsgXnXDH7UcYB7Qb262AkmrOXjhe9EglB64QsxbSZwu-g3-Ynhj5aezfWD9WzQdgjZaAO391SIwctVmI9-dz3vw2N13nK8F9c2cgBg23rAKBQKVozSHosqqXRdXOHMt9dpdPY0k-renaRTv4mDE6d9Ne0IcG7Rwupygfj-tq14_w1ZAmsu-j-Z0tLQ',
-  dishNyamaChoma:
-    'https://lh3.googleusercontent.com/aida/ALJJyrC2LztbaZkexqLY8ekfXikiJeIJy3qJ3gijqwJYsYsUAO1ActaiigwkM9oAGK-TzczIBtlsrbWWzPKKYWLWR0tAOLuTABrUmCxt0iklhReWeIBTCD49vMZZF0-_971V4wzj23LhyjeJY55Bc3EkEGIoK3ThuMYiQ_iWAM9FZX6ij3T1lFBHzq6mRn8uXopz2H8TRl9P4rMXZwsnK1sBwEPvbkps2e6drcMUNuSk69Ie_OKj4QUwCziaEAY',
-  dishChickenBiryani:
-    'https://lh3.googleusercontent.com/aida/ALJJyrDi1dUC2py1TPqdhorN8Oh_4FJ24klKVZy1AkpC52-FubRGRvgxdrbVl9gE6NWsIhNHZsziEj4aO2w6TYSsyOPFeShy6WxOgG0AtFSqxLQa_sd0_Kd2Z2MnNs7OkaTMnjWruBWHwCATFuo2MRh_HD1SZhbKpc_DkGrhtY9xZvCur2Nn0D_3sH_9jEa2gX3QMyoStj-my_wpk2YaHRjttWaxLPePjP2BxDIssXdFJbTd2Q3-2KuGn6zPNj2XtX4',
-  dishSmashBurger:
-    'https://lh3.googleusercontent.com/aida/ALJJyrBLygmnY3wSEbkIDeqveaM2fYBwoVppOaQtaGYGNGuvOB2z_yy6b-O5gkO-zdyGHFUGDlYL3vekzgdKPRDtViImyK_bJ24Gho84udcM3BxOqLnVmERqPwhhZK1ayc40zQSrNwY0tgDWr7AIMFbEE-Ca9w0QSXc3lWnZmGUx6Yt37diEnQ2PSwBhfCZ1S4iP7S4lYbO63mzf1rLNceBUf0IMDZIEEMVR1TcEcqSsca_XPPKbbg7ajzfjZLsF',
-  dishMishkaki:
-    'https://lh3.googleusercontent.com/aida/ALJJyrB5NeiUXRPM-_1ZXdRu4RNqVqBnDWdoUoI-k1wzDPswtE40fBbf7KphyvaMExFua6WBNflaArUrtm0vXPbW4oknvHe8FRMBNz3YrlyAuUG31HGQKhgdyKSzN-tDY7tAl4yBwOkOxpbMhlfNfMtY-XKrxzucsejn_KHWMvtfUudOalc2RzA5V_Dx7iQ3yYdAIpeTstSUwGKLUh1hn1905uFB8HqotdNiSVQTlFdCsIksxQaXAZgGzA',
+  dishSnapperPilau: '/assets/kisinia/hero-feast.jpg',
+  dishNyamaChoma: '/assets/kisinia/special-platter.jpg',
+  dishChickenBiryani: '/assets/kisinia/hero-feast.jpg',
+  dishSmashBurger: '/assets/kisinia/special-platter.jpg',
+  dishMishkaki: '/assets/kisinia/special-platter.jpg',
 };
 
 export const DAR_AREAS = [

@@ -331,16 +331,11 @@ export async function uploadImageObject(params: {
     throw new Error(`Supabase upload failed: ${formatSupabaseErrorMessage(error.message, 'Upload failed')}`);
   }
 
-  if (params.previousPath) {
-    try {
-      const safePrev = normalizeStoragePath(params.previousPath);
-      if (safePrev.startsWith(`${safeFolder}/`)) {
-        await client.storage.from(params.bucket).remove([safePrev]);
-      }
-    } catch {
-      // Non-fatal cleanup miss
-    }
-  }
+  // Note: We intentionally do NOT delete params.previousPath during upload.
+  // Deleting immediately on file select breaks existing items if the user cancels editing,
+  // fails validation/save, or reuses a default/shared path when creating another item.
+  // Orphaned asset cleanup is handled safely by callers ONLY after a successful DB save.
+
 
   if (!rule.public) {
     const { data: signedData, error: signedErr } = await client.storage

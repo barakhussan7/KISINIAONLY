@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Phone } from 'lucide-react';
 import { formatTZS } from '../../data/seedData';
 import { useStore } from '../../context/StoreContext';
@@ -14,10 +14,13 @@ const ORDER_STEPS = [
 export const OrderTrackingPage: React.FC<{ orderId: string }> = ({ orderId }) => {
   const {
     t,
+    authReady,
+    firebaseUser,
     orders,
     payments,
     kisiniaRestaurant,
     reviews,
+    refreshCustomerServerOrders,
     updateOrderStatus,
     verifyPayment,
     submitReview,
@@ -32,10 +35,29 @@ export const OrderTrackingPage: React.FC<{ orderId: string }> = ({ orderId }) =>
   const [reviewComment, setReviewComment] = useState('');
   const [txRef, setTxRef] = useState(payment?.transactionReference || `SBX-${Date.now().toString().slice(-6)}`);
   const [busy, setBusy] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
+
+  useEffect(() => {
+    if (order || !firebaseUser) return;
+    setRefreshing(true);
+    void refreshCustomerServerOrders().finally(() => {
+      setRefreshing(false);
+    });
+  }, [order, orderId, firebaseUser, refreshCustomerServerOrders]);
 
   if (!order) {
+    if (!authReady || refreshing) {
+      return (
+        <div className="max-w-[1280px] mx-auto w-full px-4 sm:px-page-margin py-section text-center flex flex-col items-center gap-3">
+          <p className="font-body text-body-md text-light-on-surface-variant">
+            Loading order details...
+          </p>
+        </div>
+      );
+    }
+
     return (
-      <div className="max-w-[1280px] mx-auto px-page-margin py-section text-center flex flex-col items-center gap-4">
+      <div className="max-w-[1280px] mx-auto w-full px-4 sm:px-page-margin py-section text-center flex flex-col items-center gap-4">
         <h1 className="font-headline text-headline-md">{t.tracking.notFound}</h1>
         <p className="font-body text-body-md text-light-on-surface-variant">
           Ensure you are signed in with the account that placed this order.
@@ -150,12 +172,12 @@ export const OrderTrackingPage: React.FC<{ orderId: string }> = ({ orderId }) =>
           )}
         </div>
       ) : (
-        <section className="bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-6 sm:p-8">
+        <section className="bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-5 sm:p-8">
           <div className="grid grid-cols-1 sm:grid-cols-5 gap-4">
             {ORDER_STEPS.map((step, idx) => {
               const done = idx <= currentStep;
               return (
-                <div key={step.key} className="flex sm:flex-col items-center gap-3 text-center">
+                <div key={step.key} className="flex sm:flex-col items-center gap-3 text-left sm:text-center">
                   <div
                     className={`w-12 h-12 rounded-full flex items-center justify-center shrink-0 transition-colors ${
                       done
@@ -183,28 +205,28 @@ export const OrderTrackingPage: React.FC<{ orderId: string }> = ({ orderId }) =>
       )}
 
       {order.paymentStatus === 'PENDING_VERIFICATION' && payment && (
-        <section className="bg-[#FDF2EE] rounded-xl border border-[#E8B8BC] p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex flex-col gap-1">
+        <section className="bg-[#FDF2EE] rounded-xl border border-[#E8B8BC] p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex flex-col gap-1 min-w-0">
             <span className="font-title text-title-md text-[#171414]">
               Payment Awaiting Verification ({payment.mode} MODE)
             </span>
-            <span className="font-body text-body-sm text-light-on-surface-variant">
+            <span className="font-body text-body-sm text-light-on-surface-variant break-all">
               Reference: <strong className="font-mono">{payment.transactionReference}</strong>
             </span>
           </div>
           {payment.mode === 'SANDBOX' && (
-            <div className="flex items-center gap-2">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-2 w-full sm:w-auto">
               <input
                 type="text"
                 value={txRef}
                 onChange={(e) => setTxRef(e.target.value)}
-                className="rounded-lg border border-light-outline-variant bg-white px-3 py-2 font-mono text-mono-md"
+                className="w-full sm:w-auto min-w-0 rounded-lg border border-light-outline-variant bg-white px-3 py-2 font-mono text-mono-md"
               />
               <button
                 type="button"
                 disabled={busy}
                 onClick={() => void handleSandboxConfirm()}
-                className="px-4 py-2 rounded-lg bg-[#38251F] text-[#FFF8F5] font-label text-label-md"
+                className="w-full sm:w-auto px-4 py-2 rounded-lg bg-[#38251F] text-[#FFF8F5] font-label text-label-md whitespace-nowrap"
               >
                 Verify Sandbox Payment
               </button>
@@ -246,9 +268,11 @@ export const OrderTrackingPage: React.FC<{ orderId: string }> = ({ orderId }) =>
               <span className="text-light-on-surface-variant">Delivery Fee</span>
               <span className="font-mono tabular-nums">{formatTZS(order.deliveryFee)}</span>
             </div>
-            <div className="flex justify-between font-headline text-title-lg pt-1">
-              <span>Total ({order.paymentMethod.replace(/_/g, ' ')} · {order.paymentStatus})</span>
-              <span className="font-mono text-[#38251F] tabular-nums">{formatTZS(order.total)}</span>
+            <div className="flex flex-wrap items-baseline justify-between gap-2 font-headline text-title-lg pt-1">
+              <span className="min-w-0">
+                Total ({order.paymentMethod.replace(/_/g, ' ')} · {order.paymentStatus})
+              </span>
+              <span className="font-mono text-[#38251F] tabular-nums shrink-0">{formatTZS(order.total)}</span>
             </div>
           </div>
         </div>

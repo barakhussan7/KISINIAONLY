@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { resolveDisplayImageUrl } from '../utils/storeHelpers';
 
 interface SafeImageProps {
   src: string;
@@ -13,13 +14,14 @@ export const SafeImage: React.FC<SafeImageProps> = ({
   className = '',
   fallbackLabel,
 }) => {
+  const { url: resolvedSrc } = resolveDisplayImageUrl(src, fallbackLabel || alt);
   const [hasError, setHasError] = useState(false);
 
   useEffect(() => {
     setHasError(false);
-  }, [src]);
+  }, [resolvedSrc]);
 
-  if (hasError || !src) {
+  if (hasError || !resolvedSrc) {
     return (
       <div
         role="img"
@@ -38,7 +40,7 @@ export const SafeImage: React.FC<SafeImageProps> = ({
 
   return (
     <img
-      src={src}
+      src={resolvedSrc}
       alt={alt}
       referrerPolicy="no-referrer"
       onError={() => setHasError(true)}

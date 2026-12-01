@@ -1,5 +1,5 @@
-import React, { useRef, useState } from 'react';
-import { CalendarDays, Menu, X, ShoppingBag, Instagram, Globe } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { CalendarDays, LogOut, Menu, User, X, ShoppingBag, Instagram, Globe } from 'lucide-react';
 import { KISINIA_LOGO_URL } from '../data/seedData';
 import { useStore } from '../context/StoreContext';
 import { SafeImage } from './SafeImage';
@@ -39,6 +39,7 @@ export const CustomerLayout: React.FC<{ children: React.ReactNode }> = ({ childr
     isStaffAuthenticated,
     orders,
     openAuthModal,
+    logout,
     platformSettings,
     kisiniaRestaurant,
     showToast,
@@ -50,6 +51,21 @@ export const CustomerLayout: React.FC<{ children: React.ReactNode }> = ({ childr
     count: 0,
     lastClickAt: 0,
   });
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setMobileMenuOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [mobileMenuOpen]);
+
+  useEffect(() => {
+    setMobileMenuOpen(false);
+  }, [route.view]);
 
   if (!authReady) {
     return <BrandedLoadingScreen />;
@@ -113,12 +129,54 @@ export const CustomerLayout: React.FC<{ children: React.ReactNode }> = ({ childr
     <div className="min-h-screen flex flex-col bg-light-surface text-light-on-surface font-body">
       {/* Shared Kisinia Header */}
       <header className="sticky top-0 z-30 bg-[#FFF8F5]/95 backdrop-blur-md border-b border-light-outline-variant">
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-page-margin h-20 flex items-center justify-between gap-4 lg:gap-6">
+        {/* Mobile Top Language Bar */}
+        <div className="sm:hidden border-b border-light-outline-variant/80 bg-light-surface-container-low px-3 py-1.5 flex items-center justify-between gap-2">
+          <span className="inline-flex items-center gap-1.5 min-w-0 font-label text-[11px] leading-tight">
+            <Globe className="w-3.5 h-3.5 text-[#38251F] shrink-0" aria-hidden="true" />
+            <span className="truncate">
+              <span className={language === 'en' ? 'font-semibold text-[#38251F]' : 'font-medium text-[#5E4E4A]'}>
+                Choose Language
+              </span>
+              <span className="text-[#7D6A66] mx-1" aria-hidden="true">/</span>
+              <span className={language === 'sw' ? 'font-semibold text-[#38251F]' : 'font-medium text-[#5E4E4A]'}>
+                Chagua Lugha
+              </span>
+            </span>
+          </span>
+          <div
+            role="group"
+            aria-label={t.nav.languageLabel}
+            className="inline-flex items-center rounded-md border border-light-outline-variant bg-[#FFF8F5] p-0.5 shrink-0"
+          >
+            <button
+              type="button"
+              onClick={() => setLanguage('en')}
+              aria-pressed={language === 'en'}
+              className={`px-2.5 py-1 rounded font-label text-[11px] leading-none transition-colors ${
+                language === 'en' ? 'bg-[#38251F] text-[#FFF8F5]' : 'text-[#5E4E4A]'
+              }`}
+            >
+              EN
+            </button>
+            <button
+              type="button"
+              onClick={() => setLanguage('sw')}
+              aria-pressed={language === 'sw'}
+              className={`px-2.5 py-1 rounded font-label text-[11px] leading-none transition-colors ${
+                language === 'sw' ? 'bg-[#38251F] text-[#FFF8F5]' : 'text-[#5E4E4A]'
+              }`}
+            >
+              SW
+            </button>
+          </div>
+        </div>
+
+        <div className="max-w-[1280px] mx-auto px-3 sm:px-5 h-16 sm:h-20 flex items-center justify-between gap-2 sm:gap-3">
           {/* Zone 1: Brand Emblem & Wordmark */}
           <button
             type="button"
             onClick={() => handleNavClick({ view: 'home' })}
-            className="flex items-center gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-lg whitespace-nowrap shrink-0"
+            className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1 sm:flex-initial sm:shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-lg text-left"
           >
             <span
               onClick={handleHiddenAdminIconClick}
@@ -127,10 +185,10 @@ export const CustomerLayout: React.FC<{ children: React.ReactNode }> = ({ childr
               <img
                 src={logoSrc}
                 alt={platformSettings.platformName || 'Kisinia Restaurant'}
-                className="h-9 w-auto object-contain rounded"
+                className="h-8 sm:h-9 w-auto object-contain rounded"
               />
             </span>
-            <span className="font-headline text-headline-sm text-[#171414] tracking-tight font-bold">
+            <span className="font-headline text-title-md sm:text-headline-sm text-[#171414] tracking-tight font-bold truncate">
               {platformSettings.platformName || 'Kisinia Restaurant'}
             </span>
           </button>
@@ -138,7 +196,7 @@ export const CustomerLayout: React.FC<{ children: React.ReactNode }> = ({ childr
           {/* Zone 2: Desktop Navigation */}
           <nav
             aria-label="Primary navigation"
-            className="hidden lg:flex items-center gap-3.5 xl:gap-5 font-label text-label-md xl:text-label-lg text-light-on-surface-variant"
+            className="hidden xl:flex items-center gap-2.5 2xl:gap-3.5 font-label text-label-md text-light-on-surface-variant"
           >
             {navItems.map((item) => (
               <button
@@ -191,14 +249,30 @@ export const CustomerLayout: React.FC<{ children: React.ReactNode }> = ({ childr
           </nav>
 
           {/* Zone 3: Language, Account, Cart & Mobile Toggle */}
-          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-            <label className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-light-surface-container-low border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container transition-colors shrink-0">
-              <Globe className="w-4 h-4 text-[#38251F]" aria-hidden="true" />
+          <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
+            <label className="hidden sm:inline-flex items-center gap-1.5 px-2 py-1.5 rounded-lg bg-light-surface-container-low border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container transition-colors shrink-0 cursor-pointer">
+              <Globe className="w-4 h-4 text-[#38251F] shrink-0" aria-hidden="true" />
+              <span className="flex flex-col leading-[1.15] text-left">
+                <span
+                  className={`font-label text-[10px] whitespace-nowrap ${
+                    language === 'en' ? 'font-semibold text-[#38251F]' : 'font-medium text-[#5E4E4A]'
+                  }`}
+                >
+                  Choose Language
+                </span>
+                <span
+                  className={`font-label text-[10px] whitespace-nowrap ${
+                    language === 'sw' ? 'font-semibold text-[#38251F]' : 'font-medium text-[#5E4E4A]'
+                  }`}
+                >
+                  Chagua Lugha
+                </span>
+              </span>
               <select
                 aria-label={t.nav.languageLabel}
                 value={language}
                 onChange={(e) => setLanguage(e.target.value === 'sw' ? 'sw' : 'en')}
-                className="bg-transparent font-label text-label-md text-light-on-surface focus:outline-none cursor-pointer pr-1"
+                className="bg-transparent font-label text-label-md text-light-on-surface focus:outline-none cursor-pointer pl-1 pr-0.5 border-l border-light-outline-variant"
               >
                 <option value="en">EN</option>
                 <option value="sw">SW</option>
@@ -208,8 +282,9 @@ export const CustomerLayout: React.FC<{ children: React.ReactNode }> = ({ childr
             {firebaseUser ? (
               <button
                 type="button"
+                aria-label={t.footer.myAccount}
                 onClick={() => handleNavClick({ view: 'account' })}
-                className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border transition-colors whitespace-nowrap shrink-0 ${
+                className={`inline-flex items-center gap-2 px-2 sm:px-3 py-1.5 rounded-lg border transition-colors whitespace-nowrap shrink-0 ${
                   route.view === 'account'
                     ? 'bg-[#38251F] border-[#38251F] text-[#FFF8F5]'
                     : 'bg-light-surface-container-low border-light-outline-variant text-light-on-surface hover:bg-light-surface-container'
@@ -235,14 +310,14 @@ export const CustomerLayout: React.FC<{ children: React.ReactNode }> = ({ childr
                 <button
                   type="button"
                   onClick={() => openAuthModal('login', 'CUSTOMER')}
-                  className="px-4 py-2 rounded-lg text-light-on-surface hover:bg-light-surface-container-low font-label text-label-lg transition-colors whitespace-nowrap shrink-0"
+                  className="px-3 md:px-4 py-2 rounded-lg text-light-on-surface hover:bg-light-surface-container-low font-label text-label-md md:text-label-lg transition-colors whitespace-nowrap shrink-0"
                 >
                   {t.nav.logIn}
                 </button>
                 <button
                   type="button"
                   onClick={() => openAuthModal('signup', 'CUSTOMER')}
-                  className="px-4 py-2 rounded-lg bg-[#38251F] text-[#FFF8F5] font-label text-label-lg hover:bg-[#171414] transition-colors whitespace-nowrap shrink-0"
+                  className="px-3 md:px-4 py-2 rounded-lg bg-[#38251F] text-[#FFF8F5] font-label text-label-md md:text-label-lg hover:bg-[#171414] transition-colors whitespace-nowrap shrink-0"
                 >
                   {t.nav.signUp}
                 </button>
@@ -253,7 +328,7 @@ export const CustomerLayout: React.FC<{ children: React.ReactNode }> = ({ childr
               type="button"
               onClick={() => handleNavClick({ view: 'cart' })}
               aria-label={`Shopping cart with ${cartCount} items`}
-              className={`relative inline-flex items-center justify-center w-11 h-11 rounded-lg border transition-colors shrink-0 ${
+              className={`relative inline-flex items-center justify-center w-10 h-10 sm:w-11 sm:h-11 rounded-lg border transition-colors shrink-0 ${
                 route.view === 'cart'
                   ? 'bg-[#38251F] border-[#38251F] text-[#FFF8F5]'
                   : 'bg-light-surface-container-low border-light-outline-variant text-[#171414] hover:bg-light-surface-container'
@@ -274,113 +349,176 @@ export const CustomerLayout: React.FC<{ children: React.ReactNode }> = ({ childr
               type="button"
               onClick={() => setMobileMenuOpen((o) => !o)}
               aria-expanded={mobileMenuOpen}
+              aria-controls="mobile-primary-drawer"
               aria-label="Toggle navigation menu"
-              className="lg:hidden inline-flex items-center justify-center w-11 h-11 rounded-lg border border-light-outline-variant bg-light-surface-container-low text-[#171414]"
+              className="xl:hidden inline-flex items-center justify-center w-10 h-10 sm:w-11 sm:h-11 rounded-lg border border-light-outline-variant bg-light-surface-container-low text-[#171414] shrink-0"
             >
               {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
           </div>
         </div>
 
-        {/* Mobile Navigation Drawer */}
+        {/* Mobile & Tablet Navigation Drawer */}
         {mobileMenuOpen && (
-          <div className="lg:hidden border-t border-light-outline-variant bg-[#FFF8F5] px-4 py-4 flex flex-col gap-2">
-            {navItems.map((item) => (
+          <>
+            <div
+              aria-hidden="true"
+              onClick={() => setMobileMenuOpen(false)}
+              className="xl:hidden fixed inset-x-0 bottom-0 top-[6.25rem] sm:top-[5rem] z-20 bg-[#171414]/45 backdrop-blur-[1px]"
+            />
+            <nav
+              id="mobile-primary-drawer"
+              aria-label="Mobile navigation"
+              className="xl:hidden relative z-30 border-t border-light-outline-variant bg-[#FFF8F5] px-4 py-4 flex flex-col gap-2 max-h-[calc(100dvh-6.5rem)] overflow-y-auto overscroll-contain shadow-xl"
+            >
+              {navItems.map((item) => (
+                <button
+                  key={item.label}
+                  type="button"
+                  onClick={() => handleNavClick(item.target)}
+                  className={`w-full text-left px-3.5 py-2.5 rounded-lg font-label text-label-lg transition-colors ${
+                    item.active
+                      ? 'bg-[#38251F] text-[#FFF8F5]'
+                      : 'text-[#171414] hover:bg-light-surface-container-low'
+                  }`}
+                >
+                  {item.label}
+                </button>
+              ))}
+
               <button
-                key={item.label}
                 type="button"
-                onClick={() => handleNavClick(item.target)}
-                className={`w-full text-left px-3 py-2.5 rounded-lg font-label text-label-lg ${
-                  item.active
+                onClick={() => handleNavClick({ view: 'reserve' })}
+                className={`w-full text-left px-3.5 py-2.5 rounded-lg font-label text-label-lg inline-flex items-center gap-2 transition-colors ${
+                  route.view === 'reserve'
+                    ? 'bg-[#38251F] text-[#FFF8F5]'
+                    : 'bg-[#E8B8BC] text-[#171414]'
+                }`}
+              >
+                <CalendarDays className="w-4 h-4 shrink-0" />
+                <span>{t.nav.reserve}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => handleNavClick({ view: 'cart' })}
+                className={`w-full text-left px-3.5 py-2.5 rounded-lg font-label text-label-lg inline-flex items-center justify-between transition-colors ${
+                  route.view === 'cart'
                     ? 'bg-[#38251F] text-[#FFF8F5]'
                     : 'text-[#171414] hover:bg-light-surface-container-low'
                 }`}
               >
-                {item.label}
+                <span className="inline-flex items-center gap-2">
+                  <ShoppingBag className="w-4 h-4 shrink-0" />
+                  <span>{t.cart.title}</span>
+                </span>
+                {cartCount > 0 && (
+                  <span className="px-2 py-0.5 rounded bg-[#E8B8BC] text-[#171414] font-mono text-label-sm tabular-nums">
+                    {cartCount}
+                  </span>
+                )}
               </button>
-            ))}
 
-            <button
-              type="button"
-              onClick={() => handleNavClick({ view: 'reserve' })}
-              className={`w-full text-left px-3 py-2.5 rounded-lg font-label text-label-lg inline-flex items-center gap-2 ${
-                route.view === 'reserve'
-                  ? 'bg-[#38251F] text-[#FFF8F5]'
-                  : 'bg-[#E8B8BC] text-[#171414]'
-              }`}
-            >
-              <CalendarDays className="w-4 h-4" />
-              <span>{t.nav.reserve}</span>
-            </button>
-
-            {activeOrder && (
-              <button
-                type="button"
-                onClick={() => handleNavClick({ view: 'tracking', orderId: activeOrder.id })}
-                className="w-full text-left px-3 py-2.5 rounded-lg font-label text-label-lg text-[#38251F] bg-[#F7E1E3]"
-              >
-                {t.nav.trackOrder}
-              </button>
-            )}
-
-            {isStaffAuthenticated && (
-              <button
-                type="button"
-                onClick={() => handleNavClick({ view: 'manage', tab: 'dashboard' })}
-                className="w-full text-left px-3 py-2.5 rounded-lg font-label text-label-lg text-[#38251F] border border-[#38251F]/25"
-              >
-                {t.nav.manage}
-              </button>
-            )}
-
-            <div className="pt-2 mt-1 border-t border-light-outline-variant flex items-center justify-between gap-2">
-              <div className="inline-flex rounded-lg border border-light-outline-variant bg-light-surface-container-low p-0.5">
+              {activeOrder && (
                 <button
                   type="button"
-                  onClick={() => setLanguage('en')}
-                  className={`px-3 py-1.5 rounded-md font-label text-label-sm ${
-                    language === 'en' ? 'bg-[#38251F] text-[#FFF8F5]' : 'text-[#5E4E4A]'
-                  }`}
+                  onClick={() => handleNavClick({ view: 'tracking', orderId: activeOrder.id })}
+                  className="w-full text-left px-3.5 py-2.5 rounded-lg font-label text-label-lg text-[#38251F] bg-[#F7E1E3]"
                 >
-                  English
+                  {t.nav.trackOrder}
                 </button>
-                <button
-                  type="button"
-                  onClick={() => setLanguage('sw')}
-                  className={`px-3 py-1.5 rounded-md font-label text-label-sm ${
-                    language === 'sw' ? 'bg-[#38251F] text-[#FFF8F5]' : 'text-[#5E4E4A]'
-                  }`}
-                >
-                  Kiswahili
-                </button>
-              </div>
-
-              {!firebaseUser && (
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMobileMenuOpen(false);
-                      openAuthModal('login', 'CUSTOMER');
-                    }}
-                    className="px-3 py-2 rounded-lg border border-light-outline-variant font-label text-label-md"
-                  >
-                    {t.nav.logIn}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMobileMenuOpen(false);
-                      openAuthModal('signup', 'CUSTOMER');
-                    }}
-                    className="px-3 py-2 rounded-lg bg-[#38251F] text-[#FFF8F5] font-label text-label-md"
-                  >
-                    {t.nav.signUp}
-                  </button>
-                </div>
               )}
-            </div>
-          </div>
+
+              {isStaffAuthenticated && (
+                <button
+                  type="button"
+                  onClick={() => handleNavClick({ view: 'manage', tab: 'dashboard' })}
+                  className="w-full text-left px-3.5 py-2.5 rounded-lg font-label text-label-lg text-[#38251F] border border-[#38251F]/25"
+                >
+                  {t.nav.manage}
+                </button>
+              )}
+
+              <div className="pt-3 mt-1 border-t border-light-outline-variant flex flex-col gap-3">
+                {firebaseUser ? (
+                  <div className="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => handleNavClick({ view: 'account' })}
+                      className={`inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-lg border font-label text-label-md ${
+                        route.view === 'account'
+                          ? 'bg-[#38251F] border-[#38251F] text-[#FFF8F5]'
+                          : 'border-light-outline-variant bg-light-surface-container-low text-[#171414]'
+                      }`}
+                    >
+                      <User className="w-4 h-4 shrink-0" />
+                      <span className="truncate">{t.footer.myAccount}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMobileMenuOpen(false);
+                        void logout();
+                      }}
+                      className="inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-lg bg-light-error-container text-light-on-error-container font-label text-label-md"
+                    >
+                      <LogOut className="w-4 h-4 shrink-0" />
+                      <span>{t.account.logOut}</span>
+                    </button>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMobileMenuOpen(false);
+                        openAuthModal('login', 'CUSTOMER');
+                      }}
+                      className="px-3 py-2.5 rounded-lg border border-light-outline-variant font-label text-label-md text-[#171414]"
+                    >
+                      {t.nav.logIn}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMobileMenuOpen(false);
+                        openAuthModal('signup', 'CUSTOMER');
+                      }}
+                      className="px-3 py-2.5 rounded-lg bg-[#38251F] text-[#FFF8F5] font-label text-label-md"
+                    >
+                      {t.nav.signUp}
+                    </button>
+                  </div>
+                )}
+
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-label text-label-sm text-[#5E4E4A]">
+                    Choose Language / Chagua Lugha
+                  </span>
+                  <div className="inline-flex rounded-lg border border-light-outline-variant bg-light-surface-container-low p-0.5">
+                    <button
+                      type="button"
+                      onClick={() => setLanguage('en')}
+                      className={`px-3 py-1.5 rounded-md font-label text-label-sm ${
+                        language === 'en' ? 'bg-[#38251F] text-[#FFF8F5]' : 'text-[#5E4E4A]'
+                      }`}
+                    >
+                      English
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setLanguage('sw')}
+                      className={`px-3 py-1.5 rounded-md font-label text-label-sm ${
+                        language === 'sw' ? 'bg-[#38251F] text-[#FFF8F5]' : 'text-[#5E4E4A]'
+                      }`}
+                    >
+                      Kiswahili
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </nav>
+          </>
         )}
       </header>
 
@@ -408,7 +546,7 @@ export const CustomerLayout: React.FC<{ children: React.ReactNode }> = ({ childr
                 </p>
               </div>
             </div>
-            <p className="font-body text-body-sm text-[#EAD9D6] max-w-sm leading-relaxed">
+            <p className="font-body text-body-sm text-[#EAD9D6] max-w-sm leading-relaxed break-words">
               {kisiniaRestaurant.address}
               <br />
               {kisiniaRestaurant.openingHours}
@@ -416,7 +554,7 @@ export const CustomerLayout: React.FC<{ children: React.ReactNode }> = ({ childr
               {platformSettings.contactPhone} · WhatsApp:{' '}
               {platformSettings.whatsappNumber || '0685919313'} · {platformSettings.contactEmail}
             </p>
-            <div className="flex flex-wrap items-center gap-3 pt-1">
+            <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 pt-1">
               {platformSettings.whatsappNumber && (
                 <a
                   href={`https://wa.me/${(() => {
@@ -467,7 +605,7 @@ export const CustomerLayout: React.FC<{ children: React.ReactNode }> = ({ childr
           {/* Navigation Links */}
           <div className="md:col-span-4 flex flex-col gap-3">
             <h3 className="font-label text-label-md text-[#E8B8BC]">{t.nav.menu}</h3>
-            <nav aria-label="Footer navigation" className="grid grid-cols-2 gap-2.5 font-body text-body-md text-[#EAD9D6]">
+            <nav aria-label="Footer navigation" className="grid grid-cols-2 gap-x-4 gap-y-2.5 font-body text-body-md text-[#EAD9D6]">
               <button type="button" onClick={() => handleNavClick({ view: 'home' })} className="text-left hover:text-[#E8B8BC] transition-colors">
                 {t.footer.home}
               </button>
@@ -538,7 +676,7 @@ export const CustomerLayout: React.FC<{ children: React.ReactNode }> = ({ childr
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-6 right-6 z-50 px-5 py-3 rounded-lg bg-[#171414] border border-[#E8B8BC]/40 text-[#FFF8F5] shadow-xl font-label text-label-md flex items-center gap-2.5 max-w-md"
+          className="fixed bottom-4 left-4 right-4 sm:left-auto sm:bottom-6 sm:right-6 z-50 px-4 sm:px-5 py-3 rounded-lg bg-[#171414] border border-[#E8B8BC]/40 text-[#FFF8F5] shadow-xl font-label text-label-md flex items-center gap-2.5 sm:max-w-md"
         >
           <span className="material-symbols-outlined text-[18px] text-[#E8B8BC] shrink-0" aria-hidden="true">
             {toast.tone === 'warning' || toast.tone === 'error'
@@ -547,7 +685,7 @@ export const CustomerLayout: React.FC<{ children: React.ReactNode }> = ({ childr
               ? 'info'
               : 'check_circle'}
           </span>
-          <span>{toast.text}</span>
+          <span className="min-w-0 break-words">{toast.text}</span>
         </div>
       )}
     </div>

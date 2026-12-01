@@ -8,7 +8,7 @@ export const AboutPage: React.FC = () => {
   const { t, platformSettings, kisiniaRestaurant, reviews, navigate } = useStore();
 
   return (
-    <div className="max-w-[1280px] mx-auto w-full px-4 sm:px-page-margin py-10 flex flex-col gap-12">
+    <div className="max-w-[1280px] mx-auto w-full px-4 sm:px-page-margin py-8 sm:py-10 flex flex-col gap-8 sm:gap-12">
       {/* Story Split */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-stretch">
         <div className="lg:col-span-6 flex flex-col justify-center gap-5">
@@ -106,7 +106,7 @@ export const AboutPage: React.FC = () => {
             {reviews.slice(0, 6).map((rev) => (
               <article
                 key={rev.id}
-                className="rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-6 flex flex-col justify-between gap-4"
+                className="rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-5 sm:p-6 flex flex-col justify-between gap-4"
               >
                 <div className="flex flex-col gap-2">
                   <div className="flex items-center gap-1 text-[#38251F]">

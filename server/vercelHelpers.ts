@@ -54,7 +54,7 @@ export function parseCookies(cookieHeader: string | undefined): Record<string, s
 
 export function buildStaffSessionCookie(
   token: string,
-  maxAgeSeconds = 60 * 60 * 24,
+  maxAgeSeconds = 60 * 60 * 24 * 7,
   options: { isHttps?: boolean } = {}
 ): string {
   const encoded = encodeURIComponent(token);

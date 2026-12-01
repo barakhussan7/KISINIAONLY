@@ -48,6 +48,7 @@ import {
   shouldFallbackToRedirectOnPopupBlocked,
 } from '../lib/firebaseAuthHelpers';
 import {
+  ApiHttpError,
   cancelOrderViaServer,
   cancelReservationViaServer,
   checkServerRoleStatus,
@@ -70,6 +71,13 @@ import {
   type PublicKisiniaOverrides,
 } from '../lib/api';
 import { deleteStoredImage } from '../lib/supabaseStorage';
+import {
+  isImagePathReferenced,
+  mergeCartItems,
+  mergeVersionedRecords,
+  readGuestCart,
+  writeGuestCart,
+} from '../utils/storeHelpers';
 import {
   IMAGES,
   KISINIA_LOGO_URL,
@@ -140,6 +148,12 @@ interface StoreContextValue {
     newPassword?: string;
   }) => Promise<void>;
   serverHealth: ServerHealthStatus | null;
+  publicStateLoaded: boolean;
+  publicStateError: string | null;
+  ordersError: string | null;
+  refreshPublicOverrides: () => Promise<void>;
+  refreshCustomerServerOrders: () => Promise<void>;
+  refreshStaffOrdersFromServer: (tokenOverride?: string | null) => Promise<void>;
   getIdToken: () => Promise<string | null>;
 
   // Auth modals & actions
@@ -271,12 +285,12 @@ interface StoreContextValue {
   toggleProductAvailability: (product: Product) => Promise<void>;
   savePromotion: (promo: Promotion) => Promise<void>;
   deletePromotion: (promo: Promotion) => Promise<void>;
-  saveGalleryPhoto: (photo: Omit<GalleryPhoto, 'createdAt' | 'updatedAt'>) => Promise<void>;
+  saveGalleryPhoto: (photo: GalleryPhoto) => Promise<void>;
   deleteGalleryPhoto: (photo: GalleryPhoto) => Promise<void>;
   saveInstagramPost: (post: Omit<InstagramPostItem, 'createdAt' | 'updatedAt'>) => Promise<void>;
   deleteInstagramPost: (postId: string) => Promise<void>;
   savePlatformSettings: (patch: Partial<PlatformSettings>) => Promise<void>;
-  seedStarterKisinia: () => Promise<void>;
+  seedStarterKisinia: (options?: { overwriteExisting?: boolean }) => Promise<void>;
 
   toast: ToastMessage | null;
   showToast: (text: string, tone?: ToastMessage['tone']) => void;
@@ -400,6 +414,9 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [fsPlatformSettings, setFsPlatformSettings] = useState<PlatformSettings>(DEFAULT_SETTINGS);
 
   const [publicOverrides, setPublicOverrides] = useState<PublicKisiniaOverrides | null>(null);
+  const [publicStateLoaded, setPublicStateLoaded] = useState(false);
+  const [publicStateError, setPublicStateError] = useState<string | null>(null);
+  const [ordersError, setOrdersError] = useState<string | null>(null);
   const [serverStaffOrders, setServerStaffOrders] = useState<Order[]>([]);
   const [serverStaffReservations, setServerStaffReservations] = useState<Reservation[]>([]);
   const [serverStaffPayments, setServerStaffPayments] = useState<PaymentRecord[]>([]);
@@ -410,7 +427,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const isStaffAuthenticated = Boolean(staffToken);
   const isAdmin = isStaffAuthenticated || isFirebaseAdmin;
 
-  const [cart, setCart] = useState<CartItem[]>([]);
+  const [cart, setCart] = useState<CartItem[]>(() => readGuestCart());
   const [authModalMode, setAuthModalMode] = useState<'login' | 'signup' | 'reset' | null>(null);
   const [authModalRoleHint, setAuthModalRoleHint] = useState<'CUSTOMER' | 'ADMIN'>('CUSTOMER');
   const [verificationCooldownSec, setVerificationCooldownSec] = useState(0);
@@ -487,32 +504,55 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     return auth.currentUser.getIdToken();
   }, []);
 
+  const handleStaffUnauthorized = useCallback(() => {
+    setStaffToken(null);
+    setStaffUsername(null);
+    setServerStaffOrders([]);
+    setServerStaffReservations([]);
+    setServerStaffPayments([]);
+    showToast('Your staff session expired. Please sign in again.', 'warning');
+  }, [showToast]);
+
   const refreshPublicOverrides = useCallback(async () => {
     try {
       const data = await fetchPublicKisiniaOverrides();
       setPublicOverrides(data);
+      setPublicStateError(null);
     } catch (err) {
+      const msg =
+        err instanceof Error ? err.message : 'Could not load Kisinia store state from server';
+      setPublicStateError(msg);
       console.warn('Could not load Kisinia public state overrides:', err);
+    } finally {
+      setPublicStateLoaded(true);
     }
   }, []);
 
-  const refreshStaffOrdersFromServer = useCallback(async (tokenOverride?: string | null) => {
-    const activeToken = tokenOverride ?? staffToken;
-    if (!activeToken) return;
-    try {
-      const [ordersData, resData] = await Promise.all([
-        fetchStaffOrders(activeToken),
-        fetchStaffReservations(activeToken).catch(() => null),
-      ]);
-      setServerStaffOrders(ordersData.orders as unknown as Order[]);
-      setServerStaffPayments(ordersData.payments as unknown as PaymentRecord[]);
-      if (resData) {
-        setServerStaffReservations(resData.reservations);
+  const refreshStaffOrdersFromServer = useCallback(
+    async (tokenOverride?: string | null) => {
+      const activeToken = tokenOverride ?? staffToken;
+      if (!activeToken) return;
+      try {
+        const [ordersData, resData] = await Promise.all([
+          fetchStaffOrders(activeToken),
+          fetchStaffReservations(activeToken).catch(() => null),
+        ]);
+        setServerStaffOrders(ordersData.orders as unknown as Order[]);
+        setServerStaffPayments(ordersData.payments as unknown as PaymentRecord[]);
+        if (resData) {
+          setServerStaffReservations(resData.reservations);
+        }
+        setOrdersError(null);
+      } catch (err) {
+        if (err instanceof ApiHttpError && err.status === 401) {
+          handleStaffUnauthorized();
+          return;
+        }
+        setOrdersError(err instanceof Error ? err.message : 'Failed to load staff orders');
       }
-    } catch {
-      // Ignore transient errors
-    }
-  }, [staffToken]);
+    },
+    [staffToken, handleStaffUnauthorized]
+  );
 
   const refreshCustomerServerOrders = useCallback(async () => {
     if (!auth.currentUser) {
@@ -532,8 +572,9 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       if (resData) {
         setServerCustomerReservations(resData.reservations);
       }
-    } catch {
-      // Ignore transient errors
+      setOrdersError(null);
+    } catch (err) {
+      setOrdersError(err instanceof Error ? err.message : 'Failed to load your order history');
     }
   }, []);
 
@@ -874,9 +915,23 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       onSnapshot(
         doc(db, 'carts', uid),
         (snap) => {
-          if (snap.exists()) {
-            const data = snap.data() as { items?: CartItem[] };
-            setCart(Array.isArray(data.items) ? data.items : []);
+          const remoteItems =
+            snap.exists() && Array.isArray((snap.data() as { items?: CartItem[] }).items)
+              ? ((snap.data() as { items?: CartItem[] }).items as CartItem[])
+              : [];
+          const guestItems = readGuestCart();
+          if (guestItems.length > 0) {
+            const merged = mergeCartItems(remoteItems, guestItems);
+            writeGuestCart([]);
+            setCart(merged);
+            void setDoc(doc(db, 'carts', uid), {
+              userId: uid,
+              restaurantId: merged[0]?.restaurantId || KISINIA_RESTAURANT_ID,
+              items: merged,
+              updatedAt: serverTimestamp(),
+            }).catch(() => {});
+          } else {
+            setCart(remoteItems);
           }
         },
         (err) => handleFirestoreError(err, OperationType.GET, `carts/${uid}`)
@@ -1065,7 +1120,11 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         map.set(p.id, p);
       }
     }
-    return Array.from(map.values());
+    return Array.from(map.values()).sort((a, b) => {
+      const orderDiff = (a.sortOrder ?? 999) - (b.sortOrder ?? 999);
+      if (orderDiff !== 0) return orderDiff;
+      return String(b.createdAt || '').localeCompare(String(a.createdAt || ''));
+    });
   }, [fsPromotions, publicOverrides]);
 
   const galleryPhotos = useMemo<GalleryPhoto[]>(() => {
@@ -1109,50 +1168,41 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     );
   }, [fsReviews, publicOverrides]);
 
-  const orders = useMemo<Order[]>(() => {
-    const map = new Map<string, Order>();
-    for (const o of fsOrders) map.set(o.id, o);
-    const serverSource = staffToken ? serverStaffOrders : serverCustomerOrders;
-    for (const o of serverSource) {
-      const existing = map.get(o.id);
-      if (!existing || String(o.updatedAt || '') >= String(existing.updatedAt || '')) {
-        map.set(o.id, o);
-      }
-    }
-    return Array.from(map.values()).sort((a, b) =>
-      String(b.createdAt || '').localeCompare(String(a.createdAt || ''))
-    );
-  }, [fsOrders, serverStaffOrders, serverCustomerOrders, staffToken]);
+  const orders = useMemo<Order[]>(
+    () => mergeVersionedRecords(fsOrders, serverCustomerOrders, serverStaffOrders),
+    [fsOrders, serverCustomerOrders, serverStaffOrders]
+  );
 
-  const reservations = useMemo<Reservation[]>(() => {
-    const map = new Map<string, Reservation>();
-    for (const r of fsReservations) map.set(r.id, r);
-    const serverSource = staffToken ? serverStaffReservations : serverCustomerReservations;
-    for (const r of serverSource) {
-      const existing = map.get(r.id);
-      if (!existing || String(r.updatedAt || '') >= String(existing.updatedAt || '')) {
-        map.set(r.id, r);
-      }
-    }
-    return Array.from(map.values()).sort((a, b) =>
-      String(b.createdAt || '').localeCompare(String(a.createdAt || ''))
-    );
-  }, [fsReservations, serverStaffReservations, serverCustomerReservations, staffToken]);
+  const reservations = useMemo<Reservation[]>(
+    () =>
+      mergeVersionedRecords(
+        fsReservations,
+        serverCustomerReservations,
+        serverStaffReservations
+      ),
+    [fsReservations, serverCustomerReservations, serverStaffReservations]
+  );
 
-  const payments = useMemo<PaymentRecord[]>(() => {
-    const map = new Map<string, PaymentRecord>();
-    for (const p of fsPayments) map.set(p.id, p);
-    const serverSource = staffToken ? serverStaffPayments : serverCustomerPayments;
-    for (const p of serverSource) {
-      const existing = map.get(p.id);
-      if (!existing || String(p.updatedAt || '') >= String(existing.updatedAt || '')) {
-        map.set(p.id, p);
-      }
-    }
-    return Array.from(map.values()).sort((a, b) =>
-      String(b.createdAt || '').localeCompare(String(a.createdAt || ''))
-    );
-  }, [fsPayments, serverStaffPayments, serverCustomerPayments, staffToken]);
+  const payments = useMemo<PaymentRecord[]>(
+    () => mergeVersionedRecords(fsPayments, serverCustomerPayments, serverStaffPayments),
+    [fsPayments, serverCustomerPayments, serverStaffPayments]
+  );
+
+  const effectiveUserProfile = useMemo<UserProfile | null>(() => {
+    if (userProfile) return userProfile;
+    if (!firebaseUser) return null;
+    return {
+      id: firebaseUser.uid,
+      fullName:
+        firebaseUser.displayName || firebaseUser.email?.split('@')[0] || 'Kisinia Guest',
+      email: firebaseUser.email || '',
+      phone: firebaseUser.phoneNumber || '',
+      role: isFirebaseAdmin ? 'ADMIN' : 'CUSTOMER',
+      profileImage: firebaseUser.photoURL || '',
+      status: 'active',
+      savedAddresses: [],
+    };
+  }, [userProfile, firebaseUser, isFirebaseAdmin]);
 
   // Canonical Kisinia Restaurant record (falls back smoothly to settings or first doc)
   const kisiniaDoc = useMemo(() => {
@@ -1398,6 +1448,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       setServerCustomerOrders([]);
       setServerCustomerReservations([]);
       setServerCustomerPayments([]);
+      writeGuestCart([]);
       setCart([]);
       showToast('Signed out', 'info');
       navigate({ view: 'home' });
@@ -1409,7 +1460,11 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   // --- Cart Operations ---
   const persistCartItems = async (nextItems: CartItem[]) => {
     setCart(nextItems);
-    if (!firebaseUser) return;
+    if (!firebaseUser) {
+      writeGuestCart(nextItems);
+      return;
+    }
+    writeGuestCart([]);
     const cartRef = doc(db, 'carts', firebaseUser.uid);
     try {
       if (nextItems.length === 0) {
@@ -1423,6 +1478,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         });
       }
     } catch (err) {
+      writeGuestCart(nextItems);
       handleFirestoreError(err, OperationType.WRITE, `carts/${firebaseUser.uid}`);
     }
   };
@@ -1520,6 +1576,10 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const reorderPastOrder = (order: Order) => {
     const next: CartItem[] = order.items.map((item, idx) => {
       const p = products.find((prod) => prod.id === item.productId);
+      const matchedAddons =
+        p && Array.isArray(item.addons)
+          ? p.addOns.filter((a) => item.addons.includes(a.name))
+          : [];
       return {
         id: `cart-reorder-${Date.now()}-${idx}`,
         productId: item.productId,
@@ -1527,7 +1587,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         name: item.name,
         image: p?.image ?? IMAGES.specialPlatter,
         basePrice: p?.price ?? item.unitPrice,
-        selectedAddons: [],
+        selectedAddons: matchedAddons,
         specialInstructions: item.specialInstructions ?? '',
         quantity: item.quantity,
       };
@@ -1566,8 +1626,26 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       notes: details.notes,
     });
 
+    writeGuestCart([]);
     setCart([]);
-    void refreshCustomerServerOrders();
+    if (res.orderRecord) {
+      const placedOrder = res.orderRecord as unknown as Order;
+      setServerCustomerOrders((prev) => mergeVersionedRecords(prev, [placedOrder]));
+      if (staffToken) {
+        setServerStaffOrders((prev) => mergeVersionedRecords(prev, [placedOrder]));
+      }
+    }
+    if (res.paymentRecord) {
+      const placedPayment = res.paymentRecord as unknown as PaymentRecord;
+      setServerCustomerPayments((prev) => mergeVersionedRecords(prev, [placedPayment]));
+      if (staffToken) {
+        setServerStaffPayments((prev) => mergeVersionedRecords(prev, [placedPayment]));
+      }
+    }
+    await refreshCustomerServerOrders();
+    if (staffToken) {
+      void refreshStaffOrdersFromServer();
+    }
     showToast(`Order ${res.orderNumber} placed!`);
     return {
       orderId: res.orderId,
@@ -1785,8 +1863,8 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   };
 
   const addSavedAddress = async (label: string, address: string) => {
-    if (!firebaseUser || !userProfile) return;
-    const current = userProfile.savedAddresses || [];
+    if (!firebaseUser || !effectiveUserProfile) return;
+    const current = effectiveUserProfile.savedAddresses || [];
     const next: SavedAddress[] = [
       ...current,
       {
@@ -1797,10 +1875,19 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       },
     ].slice(0, 10);
     try {
-      await updateDoc(doc(db, 'users', firebaseUser.uid), {
-        savedAddresses: next,
-        updatedAt: serverTimestamp(),
-      });
+      await setDoc(
+        doc(db, 'users', firebaseUser.uid),
+        {
+          id: firebaseUser.uid,
+          fullName: effectiveUserProfile.fullName,
+          email: effectiveUserProfile.email,
+          phone: effectiveUserProfile.phone,
+          role: effectiveUserProfile.role,
+          savedAddresses: next,
+          updatedAt: serverTimestamp(),
+        },
+        { merge: true }
+      );
       showToast('Address saved');
     } catch (err) {
       handleFirestoreError(err, OperationType.UPDATE, `users/${firebaseUser.uid}`);
@@ -1808,16 +1895,20 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   };
 
   const setDefaultAddress = async (addressId: string) => {
-    if (!firebaseUser || !userProfile) return;
-    const next = (userProfile.savedAddresses || []).map((a) => ({
+    if (!firebaseUser || !effectiveUserProfile) return;
+    const next = (effectiveUserProfile.savedAddresses || []).map((a) => ({
       ...a,
       isDefault: a.id === addressId,
     }));
     try {
-      await updateDoc(doc(db, 'users', firebaseUser.uid), {
-        savedAddresses: next,
-        updatedAt: serverTimestamp(),
-      });
+      await setDoc(
+        doc(db, 'users', firebaseUser.uid),
+        {
+          savedAddresses: next,
+          updatedAt: serverTimestamp(),
+        },
+        { merge: true }
+      );
       showToast('Default delivery address updated', 'info');
     } catch (err) {
       handleFirestoreError(err, OperationType.UPDATE, `users/${firebaseUser.uid}`);
@@ -1848,6 +1939,9 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   const saveGlobalCategory = async (cat: GlobalCategory) => {
     try {
+      if (!staffToken && !isFirebaseAdmin) {
+        throw new Error('Staff Portal sign-in required to save categories');
+      }
       if (staffToken) {
         await staffMutate(staffToken, 'PUT', `/api/staff/categories/${cat.id}`, cat);
         await refreshPublicOverrides();
@@ -1857,16 +1951,22 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       }
       showToast(`Saved category "${cat.name}"`);
     } catch (err) {
-      if (!staffToken) {
+      if (err instanceof ApiHttpError && err.status === 401) {
+        handleStaffUnauthorized();
+      } else if (!staffToken && isFirebaseAdmin) {
         handleFirestoreError(err, OperationType.WRITE, `categories/${cat.id}`);
       } else {
         showToast(err instanceof Error ? err.message : 'Could not save category', 'error');
       }
+      throw err;
     }
   };
 
   const deleteGlobalCategory = async (categoryId: string) => {
     try {
+      if (!staffToken && !isFirebaseAdmin) {
+        throw new Error('Staff Portal sign-in required to delete categories');
+      }
       if (staffToken) {
         await staffMutate(staffToken, 'DELETE', `/api/staff/categories/${categoryId}`);
         await refreshPublicOverrides();
@@ -1876,11 +1976,14 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       }
       showToast('Menu category deleted', 'info');
     } catch (err) {
-      if (!staffToken) {
+      if (err instanceof ApiHttpError && err.status === 401) {
+        handleStaffUnauthorized();
+      } else if (!staffToken && isFirebaseAdmin) {
         handleFirestoreError(err, OperationType.DELETE, `categories/${categoryId}`);
       } else {
         showToast(err instanceof Error ? err.message : 'Could not delete category', 'error');
       }
+      throw err;
     }
   };
 
@@ -1890,6 +1993,9 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     const ownerId = kisiniaDoc?.ownerId || firebaseUser?.uid || 'kisinia-staff';
     const existingProd = existingId ? products.find((p) => p.id === existingId) : undefined;
     try {
+      if (!staffToken && !isFirebaseAdmin) {
+        throw new Error('Staff Portal sign-in required to save dishes');
+      }
       if (staffToken) {
         await staffMutate(staffToken, 'PUT', `/api/staff/products/${prodId}`, {
           ...existingProd,
@@ -1932,22 +2038,42 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           }).catch(() => {});
         }
       }
+      if (
+        existingProd?.imagePath &&
+        existingProd.imagePath !== productInput.imagePath &&
+        !isImagePathReferenced(
+          existingProd.imagePath,
+          { products, promotions, galleryPhotos, categories, settings: platformSettings },
+          { collection: 'products', id: existingProd.id }
+        )
+      ) {
+        const token = staffToken || (await getIdToken());
+        if (token) {
+          void deleteStoredImage('food-images', existingProd.imagePath, token, restId).catch(() => {});
+        }
+      }
       showToast(
         existingId
           ? `Updated "${productInput.name}"`
           : `Added "${productInput.name}" to Kisinia menu`
       );
     } catch (err) {
-      if (!staffToken) {
+      if (err instanceof ApiHttpError && err.status === 401) {
+        handleStaffUnauthorized();
+      } else if (!staffToken && isFirebaseAdmin) {
         handleFirestoreError(err, OperationType.WRITE, `products/${prodId}`);
       } else {
         showToast(err instanceof Error ? err.message : 'Could not save dish', 'error');
       }
+      throw err;
     }
   };
 
   const deleteProduct = async (product: Product) => {
     try {
+      if (!staffToken && !isFirebaseAdmin) {
+        throw new Error('Staff Portal sign-in required to delete dishes');
+      }
       if (staffToken) {
         await staffMutate(staffToken, 'DELETE', `/api/staff/products/${product.id}`);
         await refreshPublicOverrides();
@@ -1955,7 +2081,14 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       if (isFirebaseAdmin) {
         await deleteDoc(doc(db, 'products', product.id)).catch(() => {});
       }
-      if (product.imagePath) {
+      if (
+        product.imagePath &&
+        !isImagePathReferenced(
+          product.imagePath,
+          { products, promotions, galleryPhotos, categories, settings: platformSettings },
+          { collection: 'products', id: product.id }
+        )
+      ) {
         const token = staffToken || (await getIdToken());
         if (token) {
           await deleteStoredImage('food-images', product.imagePath, token, product.restaurantId).catch(() => {});
@@ -1963,16 +2096,22 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       }
       showToast(`Deleted "${product.name}"`, 'info');
     } catch (err) {
-      if (!staffToken) {
+      if (err instanceof ApiHttpError && err.status === 401) {
+        handleStaffUnauthorized();
+      } else if (!staffToken && isFirebaseAdmin) {
         handleFirestoreError(err, OperationType.DELETE, `products/${product.id}`);
       } else {
         showToast(err instanceof Error ? err.message : 'Could not delete dish', 'error');
       }
+      throw err;
     }
   };
 
   const toggleProductAvailability = async (product: Product) => {
     try {
+      if (!staffToken && !isFirebaseAdmin) {
+        throw new Error('Staff Portal sign-in required');
+      }
       if (staffToken) {
         await staffMutate(staffToken, 'PUT', `/api/staff/products/${product.id}`, {
           ...product,
@@ -1991,7 +2130,9 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         'info'
       );
     } catch (err) {
-      if (!staffToken) {
+      if (err instanceof ApiHttpError && err.status === 401) {
+        handleStaffUnauthorized();
+      } else if (!staffToken && isFirebaseAdmin) {
         handleFirestoreError(err, OperationType.UPDATE, `products/${product.id}`);
       } else {
         showToast(err instanceof Error ? err.message : 'Could not update dish', 'error');
@@ -2000,7 +2141,11 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   };
 
   const savePromotion = async (promo: Promotion) => {
+    const existingPromo = promotions.find((p) => p.id === promo.id);
     try {
+      if (!staffToken && !isFirebaseAdmin) {
+        throw new Error('Staff Portal sign-in required to save special offers');
+      }
       if (staffToken) {
         await staffMutate(staffToken, 'PUT', `/api/staff/promotions/${promo.id}`, {
           ...promo,
@@ -2016,18 +2161,38 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           updatedAt: serverTimestamp(),
         }).catch(() => {});
       }
+      if (
+        existingPromo?.imagePath &&
+        existingPromo.imagePath !== promo.imagePath &&
+        !isImagePathReferenced(
+          existingPromo.imagePath,
+          { products, promotions, galleryPhotos, categories, settings: platformSettings },
+          { collection: 'promotions', id: existingPromo.id }
+        )
+      ) {
+        const token = staffToken || (await getIdToken());
+        if (token) {
+          void deleteStoredImage('promotion-images', existingPromo.imagePath, token).catch(() => {});
+        }
+      }
       showToast(`Saved offer "${promo.title}"`);
     } catch (err) {
-      if (!staffToken) {
+      if (err instanceof ApiHttpError && err.status === 401) {
+        handleStaffUnauthorized();
+      } else if (!staffToken && isFirebaseAdmin) {
         handleFirestoreError(err, OperationType.WRITE, `promotions/${promo.id}`);
       } else {
         showToast(err instanceof Error ? err.message : 'Could not save offer', 'error');
       }
+      throw err;
     }
   };
 
   const deletePromotion = async (promo: Promotion) => {
     try {
+      if (!staffToken && !isFirebaseAdmin) {
+        throw new Error('Staff Portal sign-in required to delete special offers');
+      }
       if (staffToken) {
         await staffMutate(staffToken, 'DELETE', `/api/staff/promotions/${promo.id}`);
         await refreshPublicOverrides();
@@ -2035,7 +2200,14 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       if (isFirebaseAdmin) {
         await deleteDoc(doc(db, 'promotions', promo.id)).catch(() => {});
       }
-      if (promo.imagePath) {
+      if (
+        promo.imagePath &&
+        !isImagePathReferenced(
+          promo.imagePath,
+          { products, promotions, galleryPhotos, categories, settings: platformSettings },
+          { collection: 'promotions', id: promo.id }
+        )
+      ) {
         const token = staffToken || (await getIdToken());
         if (token) {
           await deleteStoredImage('promotion-images', promo.imagePath, token).catch(() => {});
@@ -2043,16 +2215,23 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       }
       showToast('Special offer deleted', 'info');
     } catch (err) {
-      if (!staffToken) {
+      if (err instanceof ApiHttpError && err.status === 401) {
+        handleStaffUnauthorized();
+      } else if (!staffToken && isFirebaseAdmin) {
         handleFirestoreError(err, OperationType.DELETE, `promotions/${promo.id}`);
       } else {
         showToast(err instanceof Error ? err.message : 'Could not delete offer', 'error');
       }
+      throw err;
     }
   };
 
   const saveGalleryPhoto: StoreContextValue['saveGalleryPhoto'] = async (photo) => {
+    const existingPhoto = galleryPhotos.find((g) => g.id === photo.id);
     try {
+      if (!staffToken && !isFirebaseAdmin) {
+        throw new Error('Staff Portal sign-in required to save gallery photos');
+      }
       if (staffToken) {
         await staffMutate(staffToken, 'PUT', `/api/staff/gallery/${photo.id}`, photo);
         await refreshPublicOverrides();
@@ -2064,18 +2243,38 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           updatedAt: serverTimestamp(),
         }).catch(() => {});
       }
+      if (
+        existingPhoto?.imagePath &&
+        existingPhoto.imagePath !== photo.imagePath &&
+        !isImagePathReferenced(
+          existingPhoto.imagePath,
+          { products, promotions, galleryPhotos, categories, settings: platformSettings },
+          { collection: 'galleryPhotos', id: existingPhoto.id }
+        )
+      ) {
+        const token = staffToken || (await getIdToken());
+        if (token) {
+          void deleteStoredImage('gallery-images', existingPhoto.imagePath, token).catch(() => {});
+        }
+      }
       showToast(`Saved photo "${photo.title}" to gallery`);
     } catch (err) {
-      if (!staffToken) {
+      if (err instanceof ApiHttpError && err.status === 401) {
+        handleStaffUnauthorized();
+      } else if (!staffToken && isFirebaseAdmin) {
         handleFirestoreError(err, OperationType.WRITE, `gallery/${photo.id}`);
       } else {
         showToast(err instanceof Error ? err.message : 'Could not save gallery photo', 'error');
       }
+      throw err;
     }
   };
 
   const deleteGalleryPhoto = async (photo: GalleryPhoto) => {
     try {
+      if (!staffToken && !isFirebaseAdmin) {
+        throw new Error('Staff Portal sign-in required to delete gallery photos');
+      }
       if (staffToken) {
         await staffMutate(staffToken, 'DELETE', `/api/staff/gallery/${photo.id}`);
         await refreshPublicOverrides();
@@ -2083,7 +2282,14 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       if (isFirebaseAdmin) {
         await deleteDoc(doc(db, 'gallery', photo.id)).catch(() => {});
       }
-      if (photo.imagePath) {
+      if (
+        photo.imagePath &&
+        !isImagePathReferenced(
+          photo.imagePath,
+          { products, promotions, galleryPhotos, categories, settings: platformSettings },
+          { collection: 'galleryPhotos', id: photo.id }
+        )
+      ) {
         const token = staffToken || (await getIdToken());
         if (token) {
           await deleteStoredImage('gallery-images', photo.imagePath, token).catch(() => {});
@@ -2091,16 +2297,22 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       }
       showToast('Gallery photo removed', 'info');
     } catch (err) {
-      if (!staffToken) {
+      if (err instanceof ApiHttpError && err.status === 401) {
+        handleStaffUnauthorized();
+      } else if (!staffToken && isFirebaseAdmin) {
         handleFirestoreError(err, OperationType.DELETE, `gallery/${photo.id}`);
       } else {
         showToast(err instanceof Error ? err.message : 'Could not delete gallery photo', 'error');
       }
+      throw err;
     }
   };
 
   const saveInstagramPost: StoreContextValue['saveInstagramPost'] = async (post) => {
     try {
+      if (!staffToken && !isFirebaseAdmin) {
+        throw new Error('Staff Portal sign-in required');
+      }
       if (staffToken) {
         await staffMutate(staffToken, 'PUT', `/api/staff/instagram/${post.id}`, post);
         await refreshPublicOverrides();
@@ -2114,16 +2326,22 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       }
       showToast('Instagram link saved to Gallery');
     } catch (err) {
-      if (!staffToken) {
+      if (err instanceof ApiHttpError && err.status === 401) {
+        handleStaffUnauthorized();
+      } else if (!staffToken && isFirebaseAdmin) {
         handleFirestoreError(err, OperationType.WRITE, `instagramPosts/${post.id}`);
       } else {
         showToast(err instanceof Error ? err.message : 'Could not save Instagram post', 'error');
       }
+      throw err;
     }
   };
 
   const deleteInstagramPost = async (postId: string) => {
     try {
+      if (!staffToken && !isFirebaseAdmin) {
+        throw new Error('Staff Portal sign-in required');
+      }
       if (staffToken) {
         await staffMutate(staffToken, 'DELETE', `/api/staff/instagram/${postId}`);
         await refreshPublicOverrides();
@@ -2133,20 +2351,27 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       }
       showToast('Instagram post removed', 'info');
     } catch (err) {
-      if (!staffToken) {
+      if (err instanceof ApiHttpError && err.status === 401) {
+        handleStaffUnauthorized();
+      } else if (!staffToken && isFirebaseAdmin) {
         handleFirestoreError(err, OperationType.DELETE, `instagramPosts/${postId}`);
       } else {
         showToast(err instanceof Error ? err.message : 'Could not delete Instagram post', 'error');
       }
+      throw err;
     }
   };
 
   const savePlatformSettings = async (patch: Partial<PlatformSettings>) => {
+    const previousSettings = platformSettings;
     const merged: PlatformSettings = {
       ...platformSettings,
       ...patch,
     };
     try {
+      if (!staffToken && !isFirebaseAdmin) {
+        throw new Error('Staff Portal sign-in required to save settings');
+      }
       if (staffToken) {
         await staffMutate(staffToken, 'PUT', '/api/staff/settings', merged);
         await refreshPublicOverrides();
@@ -2176,30 +2401,79 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         }).catch(() => {});
       }
 
+      const imageFieldBuckets: Array<{
+        key: keyof PlatformSettings;
+        bucket: 'restaurant-logos' | 'platform-assets';
+      }> = [
+        { key: 'platformLogoPath', bucket: 'restaurant-logos' },
+        { key: 'heroBannerPath', bucket: 'platform-assets' },
+        { key: 'aboutImagePath', bucket: 'platform-assets' },
+        { key: 'aboutSecondaryImagePath', bucket: 'platform-assets' },
+        { key: 'aboutTertiaryImagePath', bucket: 'platform-assets' },
+        { key: 'contactImagePath', bucket: 'platform-assets' },
+      ];
+      for (const { key, bucket } of imageFieldBuckets) {
+        const oldPath = previousSettings[key];
+        const newPath = merged[key];
+        if (
+          typeof oldPath === 'string' &&
+          oldPath &&
+          oldPath !== newPath &&
+          !isImagePathReferenced(oldPath, {
+            products,
+            promotions,
+            galleryPhotos,
+            categories,
+            settings: merged as unknown as Record<string, unknown>,
+          })
+        ) {
+          const token = staffToken || (await getIdToken());
+          if (token) {
+            void deleteStoredImage(
+              bucket,
+              oldPath,
+              token,
+              bucket === 'restaurant-logos' ? kisiniaRestaurant.id : undefined
+            ).catch(() => {});
+          }
+        }
+      }
+
       showToast('Kisinia Restaurant settings saved');
     } catch (err) {
-      if (!staffToken) {
+      if (err instanceof ApiHttpError && err.status === 401) {
+        handleStaffUnauthorized();
+      } else if (!staffToken && isFirebaseAdmin) {
         handleFirestoreError(err, OperationType.WRITE, 'settings/platform');
       } else {
         showToast(err instanceof Error ? err.message : 'Could not save settings', 'error');
       }
+      throw err;
     }
   };
 
-  const seedStarterKisinia = async () => {
+  const seedStarterKisinia: StoreContextValue['seedStarterKisinia'] = async (options) => {
+    const overwriteExisting = Boolean(options?.overwriteExisting);
     if (!staffToken && !isFirebaseAdmin) {
       showToast('Staff Portal sign-in required to seed data', 'error');
       return;
     }
     if (staffToken) {
       const bundle = getKisiniaStarterBundle();
-      await staffMutate(staffToken, 'POST', '/api/staff/seed', bundle);
+      await staffMutate(staffToken, 'POST', '/api/staff/seed', {
+        ...bundle,
+        overwriteExisting,
+      });
       await refreshPublicOverrides();
     }
-    if (isFirebaseAdmin && firebaseUser) {
+    if (overwriteExisting && isFirebaseAdmin && firebaseUser) {
       await seedKisiniaToFirestore(firebaseUser.uid).catch(() => {});
     }
-    showToast('Seeded Kisinia Restaurant menu, offers, gallery, and settings!');
+    showToast(
+      overwriteExisting
+        ? 'Restored starter Kisinia defaults.'
+        : 'Added missing starter items while preserving your existing edits!'
+    );
   };
 
   return (
@@ -2212,7 +2486,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         t,
         authReady,
         firebaseUser,
-        userProfile,
+        userProfile: effectiveUserProfile,
         isAdmin,
         staffToken,
         staffUsername,
@@ -2221,6 +2495,12 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         logoutStaff,
         changeStaffCredentials,
         serverHealth,
+        publicStateLoaded,
+        publicStateError,
+        ordersError,
+        refreshPublicOverrides,
+        refreshCustomerServerOrders,
+        refreshStaffOrdersFromServer,
         getIdToken,
         authModalMode,
         authModalRoleHint,

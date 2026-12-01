@@ -13,7 +13,7 @@ export const FoodDetailsPage: React.FC<{ dishId: string }> = ({ dishId }) => {
 
   if (!product) {
     return (
-      <div className="max-w-[1280px] mx-auto px-page-margin py-section text-center flex flex-col items-center gap-4">
+      <div className="max-w-[1280px] mx-auto w-full px-4 sm:px-page-margin py-section text-center flex flex-col items-center gap-4">
         <h1 className="font-headline text-headline-md">{t.dish.notFound}</h1>
         <button
           type="button"
@@ -43,10 +43,10 @@ export const FoodDetailsPage: React.FC<{ dishId: string }> = ({ dishId }) => {
   };
 
   return (
-    <div className="max-w-[1280px] mx-auto w-full px-4 sm:px-page-margin py-8 flex flex-col gap-8">
+    <div className="max-w-[1280px] mx-auto w-full px-4 sm:px-page-margin py-6 sm:py-8 flex flex-col gap-6 sm:gap-8">
       <nav
         aria-label="Breadcrumb"
-        className="flex items-center gap-2 font-label text-label-md text-light-on-surface-variant"
+        className="flex flex-wrap items-center gap-x-2 gap-y-1 font-label text-label-md text-light-on-surface-variant"
       >
         <button type="button" onClick={() => navigate({ view: 'home' })} className="hover:text-[#38251F]">
           {t.dish.home}
@@ -56,15 +56,15 @@ export const FoodDetailsPage: React.FC<{ dishId: string }> = ({ dishId }) => {
           {t.dish.menu}
         </button>
         <span>/</span>
-        <span className="text-[#171414]">{product.name}</span>
+        <span className="text-[#171414] break-words">{product.name}</span>
       </nav>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">
         <div className="lg:col-span-6 rounded-xl overflow-hidden border border-light-outline-variant bg-light-surface-container aspect-[4/3]">
           <SafeImage src={product.image} alt={product.name} className="w-full h-full object-cover" />
         </div>
 
-        <div className="lg:col-span-6 bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-6 sm:p-8 flex flex-col gap-6">
+        <div className="lg:col-span-6 bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-5 sm:p-8 flex flex-col gap-6">
           <div className="flex flex-col gap-2">
             <span className="font-label text-label-sm text-[#5E4E4A]">
               {kisiniaRestaurant.name} · {product.categoryName}
@@ -89,22 +89,22 @@ export const FoodDetailsPage: React.FC<{ dishId: string }> = ({ dishId }) => {
                   return (
                     <label
                       key={addon.id}
-                      className={`p-3 rounded-lg border flex items-center justify-between cursor-pointer transition-colors ${
+                      className={`p-3 rounded-lg border flex items-center justify-between gap-3 cursor-pointer transition-colors ${
                         checked
                           ? 'bg-[#FBECEF] border-[#38251F]'
                           : 'bg-light-surface-container-low border-light-outline-variant'
                       }`}
                     >
-                      <span className="flex items-center gap-3 font-body text-body-md">
+                      <span className="flex items-center gap-3 font-body text-body-md min-w-0">
                         <input
                           type="checkbox"
                           checked={checked}
                           onChange={() => toggleAddon(addon.id)}
-                          className="w-4 h-4 accent-[#38251F]"
+                          className="w-4 h-4 accent-[#38251F] shrink-0"
                         />
-                        <span>{addon.name}</span>
+                        <span className="break-words">{addon.name}</span>
                       </span>
-                      <span className="font-mono text-label-md text-[#171414] tabular-nums">
+                      <span className="font-mono text-label-md text-[#171414] tabular-nums shrink-0">
                         +{formatTZS(addon.price)}
                       </span>
                     </label>
@@ -127,8 +127,8 @@ export const FoodDetailsPage: React.FC<{ dishId: string }> = ({ dishId }) => {
             />
           </label>
 
-          <div className="flex flex-wrap items-center gap-4 pt-2">
-            <div className="inline-flex items-center rounded-lg border border-light-outline-variant bg-light-surface-container-low">
+          <div className="flex flex-wrap items-center gap-3 sm:gap-4 pt-2">
+            <div className="inline-flex items-center rounded-lg border border-light-outline-variant bg-light-surface-container-low shrink-0">
               <button
                 type="button"
                 aria-label="Decrease quantity"
@@ -154,7 +154,7 @@ export const FoodDetailsPage: React.FC<{ dishId: string }> = ({ dishId }) => {
               type="button"
               disabled={!product.available}
               onClick={handleAdd}
-              className="flex-1 py-3.5 px-6 rounded-lg bg-[#38251F] text-[#FFF8F5] font-label text-label-lg hover:bg-[#171414] transition-colors tabular-nums disabled:opacity-50"
+              className="flex-1 min-w-[200px] py-3.5 px-5 sm:px-6 rounded-lg bg-[#38251F] text-[#FFF8F5] font-label text-label-lg hover:bg-[#171414] transition-colors tabular-nums disabled:opacity-50"
             >
               {product.available ? `${t.dish.addToCart} · ${formatTZS(lineTotal)}` : t.dish.unavailable}
             </button>

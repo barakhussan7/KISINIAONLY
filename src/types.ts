@@ -312,6 +312,9 @@ export interface Promotion {
   active: boolean;
   startDate: string;
   endDate: string;
+  sortOrder?: number;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface GalleryPhoto {

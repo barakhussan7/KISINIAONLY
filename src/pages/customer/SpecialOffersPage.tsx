@@ -8,7 +8,7 @@ export const SpecialOffersPage: React.FC = () => {
   const { t, activePromotions, products, addToCart, navigate } = useStore();
 
   return (
-    <div className="max-w-[1280px] mx-auto w-full px-4 sm:px-page-margin py-10 flex flex-col gap-8">
+    <div className="max-w-[1280px] mx-auto w-full px-4 sm:px-page-margin py-8 sm:py-10 flex flex-col gap-6 sm:gap-8">
       <div className="border-b border-light-outline-variant pb-6 flex flex-col gap-2">
         <span className="font-label text-label-md text-[#38251F]">Kisinia Restaurant</span>
         <h1 className="font-headline text-display-md text-[#171414]">{t.offers.title}</h1>
@@ -56,7 +56,7 @@ export const SpecialOffersPage: React.FC = () => {
                   />
                 </div>
 
-                <div className="p-6 flex flex-col gap-4 flex-1 justify-between">
+                <div className="p-4 sm:p-6 flex flex-col gap-4 flex-1 justify-between">
                   <div className="flex flex-col gap-2">
                     <div className="flex flex-wrap items-center gap-2 font-label text-label-sm text-[#5E4E4A]">
                       {promo.badge && <span className="text-[#38251F] font-semibold">{promo.badge}</span>}

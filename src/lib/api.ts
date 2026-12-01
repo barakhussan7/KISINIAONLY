@@ -6,6 +6,15 @@ import type {
   ServerHealthStatus,
 } from '../types';
 
+export class ApiHttpError extends Error {
+  status: number;
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = 'ApiHttpError';
+    this.status = status;
+  }
+}
+
 async function parseApiJson<T>(res: Response, fallbackError: string): Promise<T> {
   const text = await res.text();
   const trimmed = text.trim();
@@ -14,19 +23,19 @@ async function parseApiJson<T>(res: Response, fallbackError: string): Promise<T>
     trimmed.startsWith('<!DOCTYPE') ||
     trimmed.startsWith('<html')
   ) {
-    throw new Error(`${fallbackError} (server returned HTML HTTP ${res.status})`);
+    throw new ApiHttpError(`${fallbackError} (server returned HTML HTTP ${res.status})`, res.status);
   }
   try {
     return (trimmed ? JSON.parse(trimmed) : {}) as T;
   } catch {
-    throw new Error(`${fallbackError} (invalid JSON response HTTP ${res.status})`);
+    throw new ApiHttpError(`${fallbackError} (invalid JSON response HTTP ${res.status})`, res.status);
   }
 }
 
 export async function fetchServerHealth(): Promise<ServerHealthStatus> {
-  const res = await fetch('/api/health');
+  const res = await fetch('/api/health', { cache: 'no-store' });
   if (!res.ok) {
-    throw new Error('Failed to load backend readiness status');
+    throw new ApiHttpError('Failed to load backend readiness status', res.status);
   }
   return parseApiJson<ServerHealthStatus>(res, 'Failed to load backend readiness status');
 }
@@ -82,6 +91,8 @@ export async function placeOrderViaServer(
     mode: 'LIVE' | 'SANDBOX';
     instructions: string;
   };
+  orderRecord?: Record<string, unknown>;
+  paymentRecord?: Record<string, unknown>;
 }> {
   const res = await fetch('/api/orders/place', {
     method: 'POST',
@@ -211,6 +222,7 @@ export async function fetchStaffSession(): Promise<{
 }> {
   const res = await fetch('/api/staff/session', {
     method: 'GET',
+    cache: 'no-store',
     credentials: 'include',
     headers: { 'X-Requested-With': 'XMLHttpRequest' },
   });
@@ -285,11 +297,15 @@ export interface PublicKisiniaOverrides {
 }
 
 export async function fetchPublicKisiniaOverrides(): Promise<PublicKisiniaOverrides> {
-  const res = await fetch('/api/kisinia/public-state');
+  const res = await fetch('/api/kisinia/public-state', { cache: 'no-store' });
+  const json = await parseApiJson<PublicKisiniaOverrides & { error?: string }>(
+    res,
+    'Failed to load Kisinia store state'
+  );
   if (!res.ok) {
-    throw new Error('Failed to load Kisinia store state');
+    throw new ApiHttpError(json.error || 'Failed to load Kisinia store state', res.status);
   }
-  return parseApiJson<PublicKisiniaOverrides>(res, 'Failed to load Kisinia store state');
+  return json;
 }
 
 export async function fetchCustomerServerOrders(idToken: string): Promise<{
@@ -297,12 +313,21 @@ export async function fetchCustomerServerOrders(idToken: string): Promise<{
   payments: Array<Record<string, unknown>>;
 }> {
   const res = await fetch('/api/orders/my-state', {
+    cache: 'no-store',
     headers: { Authorization: `Bearer ${idToken}` },
   });
+  const json = await parseApiJson<{
+    orders?: Array<Record<string, unknown>>;
+    payments?: Array<Record<string, unknown>>;
+    error?: string;
+  }>(res, 'Failed to load customer order updates');
   if (!res.ok) {
-    throw new Error('Failed to load customer order updates');
+    throw new ApiHttpError(json.error || 'Failed to load customer order updates', res.status);
   }
-  return parseApiJson(res, 'Failed to load customer order updates');
+  return {
+    orders: Array.isArray(json.orders) ? json.orders : [],
+    payments: Array.isArray(json.payments) ? json.payments : [],
+  };
 }
 
 export async function fetchStaffOrders(staffToken: string): Promise<{
@@ -310,6 +335,7 @@ export async function fetchStaffOrders(staffToken: string): Promise<{
   payments: Array<Record<string, unknown>>;
 }> {
   const res = await fetch('/api/staff/orders', {
+    cache: 'no-store',
     credentials: 'include',
     headers: {
       'X-Requested-With': 'XMLHttpRequest',
@@ -322,7 +348,7 @@ export async function fetchStaffOrders(staffToken: string): Promise<{
     error?: string;
   }>(res, 'Failed to load staff orders');
   if (!res.ok) {
-    throw new Error(json.error || 'Failed to load staff orders');
+    throw new ApiHttpError(json.error || 'Failed to load staff orders', res.status);
   }
   return {
     orders: Array.isArray(json.orders) ? json.orders : [],
@@ -338,6 +364,7 @@ export async function staffMutate<T = Record<string, unknown>>(
 ): Promise<T> {
   const res = await fetch(url, {
     method,
+    cache: 'no-store',
     credentials: 'include',
     headers: {
       'X-Requested-With': 'XMLHttpRequest',
@@ -348,7 +375,7 @@ export async function staffMutate<T = Record<string, unknown>>(
   });
   const json = await parseApiJson<T & { error?: string }>(res, 'Staff action failed');
   if (!res.ok) {
-    throw new Error(json.error || 'Staff action failed');
+    throw new ApiHttpError(json.error || 'Staff action failed', res.status);
   }
   return json;
 }
@@ -361,13 +388,13 @@ export async function fetchReservationAvailability(params: {
   const qs = new URLSearchParams({ date: params.date });
   if (params.localDate) qs.set('localDate', params.localDate);
   if (params.localTime) qs.set('localTime', params.localTime);
-  const res = await fetch(`/api/reservations/availability?${qs.toString()}`);
+  const res = await fetch(`/api/reservations/availability?${qs.toString()}`, { cache: 'no-store' });
   const json = await parseApiJson<ReservationAvailabilityResponse & { error?: string }>(
     res,
     'Failed to load reservation hours and availability'
   );
   if (!res.ok) {
-    throw new Error(json.error || 'Failed to load reservation hours and availability');
+    throw new ApiHttpError(json.error || 'Failed to load reservation hours and availability', res.status);
   }
   return json;
 }
@@ -428,6 +455,7 @@ export async function fetchCustomerServerReservations(idToken: string): Promise<
   reservations: Reservation[];
 }> {
   const res = await fetch('/api/reservations/my-state', {
+    cache: 'no-store',
     headers: { Authorization: `Bearer ${idToken}` },
   });
   const json = await parseApiJson<{ reservations?: Reservation[]; error?: string }>(
@@ -435,7 +463,7 @@ export async function fetchCustomerServerReservations(idToken: string): Promise<
     'Failed to load your reservations'
   );
   if (!res.ok) {
-    throw new Error(json.error || 'Failed to load your reservations');
+    throw new ApiHttpError(json.error || 'Failed to load your reservations', res.status);
   }
   return { reservations: Array.isArray(json.reservations) ? json.reservations : [] };
 }
@@ -462,7 +490,7 @@ export async function cancelReservationViaServer(
     'Could not cancel reservation'
   );
   if (!res.ok || !json.reservation) {
-    throw new Error(json.error || 'Could not cancel reservation');
+    throw new ApiHttpError(json.error || 'Could not cancel reservation', res.status);
   }
   return { reservation: json.reservation };
 }
@@ -471,6 +499,7 @@ export async function fetchStaffReservations(staffToken: string): Promise<{
   reservations: Reservation[];
 }> {
   const res = await fetch('/api/staff/reservations', {
+    cache: 'no-store',
     credentials: 'include',
     headers: {
       'X-Requested-With': 'XMLHttpRequest',
@@ -482,7 +511,7 @@ export async function fetchStaffReservations(staffToken: string): Promise<{
     'Failed to load reservations'
   );
   if (!res.ok) {
-    throw new Error(json.error || 'Failed to load reservations');
+    throw new ApiHttpError(json.error || 'Failed to load reservations', res.status);
   }
   return { reservations: Array.isArray(json.reservations) ? json.reservations : [] };
 }

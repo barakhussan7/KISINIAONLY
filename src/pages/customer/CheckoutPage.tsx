@@ -72,7 +72,7 @@ export const CheckoutPage: React.FC = () => {
 
   if (!firebaseUser) {
     return (
-      <div className="max-w-[1280px] mx-auto px-page-margin py-section text-center flex flex-col items-center gap-4">
+      <div className="max-w-[1280px] mx-auto w-full px-4 sm:px-page-margin py-section text-center flex flex-col items-center gap-4">
         <h1 className="font-headline text-headline-md">{t.checkout.signInTitle}</h1>
         <p className="font-body text-body-md text-light-on-surface-variant">
           {t.checkout.signInDesc}
@@ -90,7 +90,7 @@ export const CheckoutPage: React.FC = () => {
 
   if (cart.length === 0 && !pendingPayment) {
     return (
-      <div className="max-w-[1280px] mx-auto px-page-margin py-section text-center flex flex-col items-center gap-4">
+      <div className="max-w-[1280px] mx-auto w-full px-4 sm:px-page-margin py-section text-center flex flex-col items-center gap-4">
         <h1 className="font-headline text-headline-md">{t.checkout.emptyTitle}</h1>
         <button
           type="button"
@@ -247,7 +247,7 @@ export const CheckoutPage: React.FC = () => {
   }
 
   return (
-    <div className="max-w-[1280px] mx-auto w-full px-4 sm:px-page-margin py-8 flex flex-col gap-8">
+    <div className="max-w-[1280px] mx-auto w-full px-4 sm:px-page-margin py-6 sm:py-8 flex flex-col gap-6 sm:gap-8">
       <div className="border-b border-light-outline-variant pb-4">
         <h1 className="font-headline text-headline-lg text-[#171414]">{t.checkout.title}</h1>
         <p className="font-body text-body-md text-light-on-surface-variant">
@@ -261,10 +261,10 @@ export const CheckoutPage: React.FC = () => {
         </div>
       )}
 
-      <form onSubmit={handleSubmitOrder} className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <form onSubmit={handleSubmitOrder} className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">
         <div className="lg:col-span-7 flex flex-col gap-6">
           {/* Fulfillment Mode Toggle */}
-          <section className="bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-6 flex flex-col gap-4">
+          <section className="bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-5 sm:p-6 flex flex-col gap-4">
             <h2 className="font-headline text-headline-sm text-[#171414]">
               {t.checkout.fulfillmentLabel}
             </h2>
@@ -308,7 +308,7 @@ export const CheckoutPage: React.FC = () => {
             </div>
           </section>
 
-          <section className="bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-6 flex flex-col gap-5">
+          <section className="bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-5 sm:p-6 flex flex-col gap-5">
             <h2 className="font-headline text-headline-sm text-[#171414]">
               {t.checkout.deliveryInfo}
             </h2>
@@ -399,7 +399,7 @@ export const CheckoutPage: React.FC = () => {
             </label>
           </section>
 
-          <section className="bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-6 flex flex-col gap-4">
+          <section className="bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-5 sm:p-6 flex flex-col gap-4">
             <h2 className="font-headline text-headline-sm text-[#171414]">
               {t.checkout.paymentMethod}
             </h2>
@@ -435,7 +435,7 @@ export const CheckoutPage: React.FC = () => {
                       setComingSoonNotice(null);
                       setPaymentMethod(opt.code);
                     }}
-                    className={`w-full text-left p-3.5 rounded-lg border flex items-center justify-between gap-3 transition-colors ${
+                    className={`w-full text-left p-3.5 rounded-lg border flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5 sm:gap-3 transition-colors ${
                       selected
                         ? 'bg-[#FBECEF] border-[#38251F]'
                         : isLive
@@ -443,10 +443,10 @@ export const CheckoutPage: React.FC = () => {
                         : 'bg-light-surface-container-low/70 border-light-outline-variant/80 hover:border-[#E8B8BC]'
                     }`}
                   >
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-start sm:items-center gap-3 min-w-0 flex-1">
                       <span
                         aria-hidden="true"
-                        className={`w-4 h-4 rounded-full border flex items-center justify-center shrink-0 ${
+                        className={`w-4 h-4 rounded-full border flex items-center justify-center shrink-0 mt-0.5 sm:mt-0 ${
                           selected
                             ? 'border-[#38251F] bg-[#38251F]'
                             : 'border-light-outline bg-white'
@@ -454,13 +454,13 @@ export const CheckoutPage: React.FC = () => {
                       >
                         {selected && <span className="w-1.5 h-1.5 rounded-full bg-white" />}
                       </span>
-                      <div>
+                      <div className="min-w-0">
                         <span className="font-title text-title-sm text-[#171414] block">
                           {opt.code === 'CASH_ON_DELIVERY' && language === 'sw'
                             ? 'Malipo Wakati wa Kupokea (Cash on Delivery)'
                             : opt.label}
                         </span>
-                        <span className="font-body text-body-sm text-light-on-surface-variant">
+                        <span className="font-body text-body-sm text-light-on-surface-variant block">
                           {isLive
                             ? opt.code === 'CASH_ON_DELIVERY' && language === 'sw'
                               ? 'Lipa kwa fedha taslimu ukipokea oda yako'
@@ -485,7 +485,7 @@ export const CheckoutPage: React.FC = () => {
         </div>
 
         {/* Summary */}
-        <aside className="lg:col-span-5 bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-6 flex flex-col gap-5 sticky top-24">
+        <aside className="lg:col-span-5 bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-5 sm:p-6 flex flex-col gap-5 lg:sticky lg:top-24">
           <h2 className="font-headline text-headline-sm text-[#171414]">{t.checkout.orderSummary}</h2>
           <div className="divide-y divide-light-outline-variant max-h-72 overflow-y-auto">
             {cart.map((c) => {

@@ -39,7 +39,7 @@ export const GalleryPage: React.FC = () => {
   const activePhoto = lightboxIndex !== null ? filteredPhotos[lightboxIndex] : null;
 
   return (
-    <div className="max-w-[1280px] mx-auto w-full px-4 sm:px-page-margin py-10 flex flex-col gap-12">
+    <div className="max-w-[1280px] mx-auto w-full px-4 sm:px-page-margin py-8 sm:py-10 flex flex-col gap-8 sm:gap-12">
       {/* Header & Category Filter */}
       <div className="border-b border-light-outline-variant pb-6 flex flex-col gap-5">
         <div className="flex flex-col gap-2">
@@ -167,7 +167,7 @@ export const GalleryPage: React.FC = () => {
                     <iframe
                       src={info.embedUrl}
                       title={post.title}
-                      className="w-full h-[420px] border-0"
+                      className="w-full h-[340px] sm:h-[420px] border-0"
                       loading="lazy"
                       allow="encrypted-media"
                     />
@@ -210,7 +210,7 @@ export const GalleryPage: React.FC = () => {
       {/* Keyboard-Accessible Lightbox Modal */}
       {activePhoto && (
         <div
-          className="fixed inset-0 z-50 bg-[#171414]/90 backdrop-blur-xs flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-[#171414]/90 backdrop-blur-xs flex items-center justify-center p-2.5 sm:p-4"
           role="dialog"
           aria-modal="true"
           aria-label={activePhoto.title}
@@ -220,27 +220,27 @@ export const GalleryPage: React.FC = () => {
             className="max-w-4xl w-full bg-[#171414] border border-[#E8B8BC]/25 rounded-xl overflow-hidden flex flex-col"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between px-5 py-3 border-b border-[#38251F] text-[#FFF8F5]">
-              <div className="flex items-center gap-2 text-body-sm">
-                <span className="text-[#E8B8BC] font-label">{activePhoto.category}</span>
-                <span aria-hidden="true">·</span>
-                <span className="font-headline text-title-md">{activePhoto.title}</span>
+            <div className="flex items-center justify-between gap-2 px-3.5 sm:px-5 py-2.5 sm:py-3 border-b border-[#38251F] text-[#FFF8F5]">
+              <div className="flex items-center gap-2 text-body-sm min-w-0">
+                <span className="text-[#E8B8BC] font-label shrink-0">{activePhoto.category}</span>
+                <span aria-hidden="true" className="shrink-0">·</span>
+                <span className="font-headline text-title-sm sm:text-title-md truncate">{activePhoto.title}</span>
               </div>
               <button
                 type="button"
                 onClick={() => setLightboxIndex(null)}
                 aria-label="Close lightbox"
-                className="w-9 h-9 rounded-lg flex items-center justify-center hover:bg-[#38251F] text-[#FFF8F5]"
+                className="w-9 h-9 rounded-lg flex items-center justify-center hover:bg-[#38251F] text-[#FFF8F5] shrink-0"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <div className="relative bg-black flex items-center justify-center max-h-[75vh]">
+            <div className="relative bg-black flex items-center justify-center max-h-[75dvh]">
               <SafeImage
                 src={activePhoto.image}
                 alt={activePhoto.title}
-                className="max-h-[75vh] w-auto max-w-full object-contain"
+                className="max-h-[75dvh] w-auto max-w-full object-contain"
               />
 
               {filteredPhotos.length > 1 && (
@@ -255,7 +255,7 @@ export const GalleryPage: React.FC = () => {
                           : (idx - 1 + filteredPhotos.length) % filteredPhotos.length
                       )
                     }
-                    className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-[#171414]/80 border border-[#E8B8BC]/30 text-[#FFF8F5] flex items-center justify-center hover:bg-[#38251F]"
+                    className="absolute left-2 sm:left-3 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#171414]/80 border border-[#E8B8BC]/30 text-[#FFF8F5] flex items-center justify-center hover:bg-[#38251F]"
                   >
                     <ChevronLeft className="w-5 h-5" />
                   </button>
@@ -267,7 +267,7 @@ export const GalleryPage: React.FC = () => {
                         idx === null ? 0 : (idx + 1) % filteredPhotos.length
                       )
                     }
-                    className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-[#171414]/80 border border-[#E8B8BC]/30 text-[#FFF8F5] flex items-center justify-center hover:bg-[#38251F]"
+                    className="absolute right-2 sm:right-3 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#171414]/80 border border-[#E8B8BC]/30 text-[#FFF8F5] flex items-center justify-center hover:bg-[#38251F]"
                   >
                     <ChevronRight className="w-5 h-5" />
                   </button>

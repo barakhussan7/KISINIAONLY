@@ -1,17 +1,19 @@
 import React, { useState } from 'react';
 import {
+  AlertCircle,
   Clock,
   CreditCard,
   FileText,
   Mail,
   MapPin,
   Phone,
+  RefreshCw,
   ShoppingBag,
   User,
 } from 'lucide-react';
 import { formatTZS } from '../../data/seedData';
 import { useStore } from '../../context/StoreContext';
-import { Order } from '../../types';
+import { Order, OrderStatus } from '../../types';
 
 const formatOrderTimestamp = (iso?: string): string => {
   if (!iso) return 'Just now';
@@ -44,10 +46,49 @@ const getStatusStyle = (status: Order['orderStatus']): string => {
 };
 
 export const StaffOrdersTab: React.FC = () => {
-  const { orders, updateOrderStatus, markCodCollected } = useStore();
+  const {
+    orders,
+    ordersError,
+    refreshStaffOrdersFromServer,
+    updateOrderStatus,
+    markCodCollected,
+  } = useStore();
   const [tab, setTab] = useState<'active' | 'history'>('active');
   const [rejectTarget, setRejectTarget] = useState<Order | null>(null);
   const [rejectReason, setRejectReason] = useState('Kitchen at full capacity');
+  const [updatingOrderId, setUpdatingOrderId] = useState<string | null>(null);
+  const [refreshingOrders, setRefreshingOrders] = useState(false);
+
+  const handleStatusChange = async (
+    orderId: string,
+    nextStatus: OrderStatus,
+    reason?: string
+  ) => {
+    setUpdatingOrderId(orderId);
+    try {
+      await updateOrderStatus(orderId, nextStatus, reason);
+    } finally {
+      setUpdatingOrderId(null);
+    }
+  };
+
+  const handleMarkCod = async (orderId: string) => {
+    setUpdatingOrderId(orderId);
+    try {
+      await markCodCollected(orderId);
+    } finally {
+      setUpdatingOrderId(null);
+    }
+  };
+
+  const handleRefreshOrders = async () => {
+    setRefreshingOrders(true);
+    try {
+      await refreshStaffOrdersFromServer();
+    } finally {
+      setRefreshingOrders(false);
+    }
+  };
 
   const incoming = orders.filter((o) => o.orderStatus === 'PENDING');
   const activeKitchen = orders.filter((o) =>
@@ -58,6 +99,7 @@ export const StaffOrdersTab: React.FC = () => {
   );
 
   const renderOrderCard = (order: Order, highlighted = false) => {
+    const isOrderBusy = updatingOrderId === order.id;
     const customerName = order.customerDetails?.fullName || 'Customer';
     const customerPhone = order.customerDetails?.phone?.trim() || '';
     const customerEmail = order.customerDetails?.email?.trim() || '';
@@ -78,13 +120,13 @@ export const StaffOrdersTab: React.FC = () => {
     return (
       <article
         key={order.id}
-        className={`bg-light-surface-container-lowest rounded-xl p-5 flex flex-col gap-4 ${
+        className={`bg-light-surface-container-lowest rounded-xl p-4 sm:p-5 flex flex-col gap-4 ${
           highlighted ? 'border-2 border-[#E8B8BC] shadow-sm' : 'border border-light-outline-variant'
         }`}
       >
         {/* Order Header */}
         <div className="flex flex-wrap items-start justify-between gap-3 border-b border-light-outline-variant pb-3.5">
-          <div className="flex flex-col gap-1">
+          <div className="flex flex-col gap-1 min-w-0">
             <div className="flex flex-wrap items-center gap-2">
               <span className="font-mono text-mono-md font-semibold text-[#38251F]">
                 {order.orderNumber}
@@ -100,9 +142,9 @@ export const StaffOrdersTab: React.FC = () => {
                 {isPickup ? 'Pickup' : 'Delivery'}
               </span>
             </div>
-            <div className="flex flex-wrap items-center gap-3 text-body-sm text-light-on-surface-variant">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-body-sm text-light-on-surface-variant">
               <span className="inline-flex items-center gap-1">
-                <Clock className="w-3.5 h-3.5" />
+                <Clock className="w-3.5 h-3.5 shrink-0" />
                 <span>Placed {formatOrderTimestamp(order.createdAt)}</span>
               </span>
               {order.estimatedReadyTime && (
@@ -111,12 +153,12 @@ export const StaffOrdersTab: React.FC = () => {
             </div>
           </div>
 
-          <div className="text-right">
+          <div className="text-left sm:text-right min-w-0">
             <span className="font-mono text-title-lg text-[#38251F] font-bold tabular-nums block">
               {formatTZS(order.total)}
             </span>
-            <span className="inline-flex items-center justify-end gap-1 font-label text-label-sm text-[#5E4E4A]">
-              <CreditCard className="w-3.5 h-3.5" />
+            <span className="inline-flex items-center sm:justify-end gap-1 font-label text-label-sm text-[#5E4E4A] break-words">
+              <CreditCard className="w-3.5 h-3.5 shrink-0" />
               <span>
                 {order.paymentMethod.replace(/_/g, ' ')} ·{' '}
                 {order.paymentStatus.replace(/_/g, ' ')}
@@ -181,11 +223,11 @@ export const StaffOrdersTab: React.FC = () => {
                 <span className="font-label text-label-sm text-[#5E4E4A] block">
                   {isPickup ? 'Pickup Location' : 'Delivery Address'}
                 </span>
-                <span className="font-body text-body-sm text-[#171414]">
+                <span className="font-body text-body-sm text-[#171414] break-words block">
                   {order.deliveryAddress}
                 </span>
                 {landmark && (
-                  <span className="font-body text-body-sm text-[#5E4E4A] block mt-1">
+                  <span className="font-body text-body-sm text-[#5E4E4A] block mt-1 break-words">
                     Landmark / Directions: {landmark}
                   </span>
                 )}
@@ -265,18 +307,20 @@ export const StaffOrdersTab: React.FC = () => {
               <>
                 <button
                   type="button"
-                  onClick={() => void updateOrderStatus(order.id, 'ACCEPTED')}
-                  className="flex-1 sm:flex-none px-5 py-2.5 rounded-lg bg-[#38251F] text-[#FFF8F5] font-label text-label-md hover:bg-[#171414]"
+                  disabled={isOrderBusy}
+                  onClick={() => void handleStatusChange(order.id, 'ACCEPTED')}
+                  className="flex-1 sm:flex-none px-5 py-2.5 rounded-lg bg-[#38251F] text-[#FFF8F5] font-label text-label-md hover:bg-[#171414] disabled:opacity-50"
                 >
-                  Accept Order
+                  {isOrderBusy ? 'Updating...' : 'Accept Order'}
                 </button>
                 <button
                   type="button"
+                  disabled={isOrderBusy}
                   onClick={() => {
                     setRejectTarget(order);
                     setRejectReason('Kitchen at full capacity');
                   }}
-                  className="px-4 py-2.5 rounded-lg bg-light-error-container text-light-on-error-container font-label text-label-md"
+                  className="px-4 py-2.5 rounded-lg bg-light-error-container text-light-on-error-container font-label text-label-md disabled:opacity-50"
                 >
                   Reject
                 </button>
@@ -286,37 +330,41 @@ export const StaffOrdersTab: React.FC = () => {
             {order.orderStatus === 'ACCEPTED' && (
               <button
                 type="button"
-                onClick={() => void updateOrderStatus(order.id, 'PREPARING')}
-                className="px-4 py-2 rounded-lg bg-[#38251F] text-[#FFF8F5] font-label text-label-md hover:bg-[#171414]"
+                disabled={isOrderBusy}
+                onClick={() => void handleStatusChange(order.id, 'PREPARING')}
+                className="px-4 py-2 rounded-lg bg-[#38251F] text-[#FFF8F5] font-label text-label-md hover:bg-[#171414] disabled:opacity-50"
               >
-                Start Preparing
+                {isOrderBusy ? 'Updating...' : 'Start Preparing'}
               </button>
             )}
             {order.orderStatus === 'PREPARING' && (
               <button
                 type="button"
-                onClick={() => void updateOrderStatus(order.id, 'READY')}
-                className="px-4 py-2 rounded-lg bg-[#38251F] text-[#FFF8F5] font-label text-label-md hover:bg-[#171414]"
+                disabled={isOrderBusy}
+                onClick={() => void handleStatusChange(order.id, 'READY')}
+                className="px-4 py-2 rounded-lg bg-[#38251F] text-[#FFF8F5] font-label text-label-md hover:bg-[#171414] disabled:opacity-50"
               >
-                Mark Ready
+                {isOrderBusy ? 'Updating...' : 'Mark Ready'}
               </button>
             )}
             {order.orderStatus === 'READY' && (
               <button
                 type="button"
-                onClick={() => void updateOrderStatus(order.id, 'COMPLETED')}
-                className="px-4 py-2 rounded-lg bg-[#1E7E4E] text-white font-label text-label-md"
+                disabled={isOrderBusy}
+                onClick={() => void handleStatusChange(order.id, 'COMPLETED')}
+                className="px-4 py-2 rounded-lg bg-[#1E7E4E] text-white font-label text-label-md disabled:opacity-50"
               >
-                Mark Completed
+                {isOrderBusy ? 'Updating...' : 'Mark Completed'}
               </button>
             )}
             {showCodButton && (
               <button
                 type="button"
-                onClick={() => void markCodCollected(order.id)}
-                className="px-3.5 py-2 rounded-lg bg-light-surface-container-low border border-light-outline-variant font-label text-label-sm hover:bg-light-surface-container"
+                disabled={isOrderBusy}
+                onClick={() => void handleMarkCod(order.id)}
+                className="px-3.5 py-2 rounded-lg bg-light-surface-container-low border border-light-outline-variant font-label text-label-sm hover:bg-light-surface-container disabled:opacity-50"
               >
-                Mark Cash Collected
+                {isOrderBusy ? 'Updating...' : 'Mark Cash Collected'}
               </button>
             )}
           </div>
@@ -327,11 +375,42 @@ export const StaffOrdersTab: React.FC = () => {
 
   return (
     <div className="flex flex-col gap-8">
+      {ordersError && (
+        <div
+          role="alert"
+          className="p-4 rounded-xl bg-light-error-container text-light-on-error-container font-body text-body-sm flex flex-wrap items-center justify-between gap-3"
+        >
+          <div className="flex items-start gap-2">
+            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+            <span>{ordersError}</span>
+          </div>
+          <button
+            type="button"
+            disabled={refreshingOrders}
+            onClick={() => void handleRefreshOrders()}
+            className="px-3 py-1.5 rounded-lg bg-white border border-light-outline-variant text-[#171414] font-label text-label-sm"
+          >
+            Retry
+          </button>
+        </div>
+      )}
+
       {/* Incoming Orders */}
       <section className="flex flex-col gap-4">
-        <h2 className="font-headline text-headline-sm text-[#171414]">
-          Incoming Orders Awaiting Acceptance ({incoming.length})
-        </h2>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="font-headline text-headline-sm text-[#171414]">
+            Incoming Orders Awaiting Acceptance ({incoming.length})
+          </h2>
+          <button
+            type="button"
+            disabled={refreshingOrders}
+            onClick={() => void handleRefreshOrders()}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-light-outline-variant bg-light-surface-container-lowest font-label text-label-sm hover:bg-light-surface-container-low disabled:opacity-50"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${refreshingOrders ? 'animate-spin' : ''}`} />
+            <span>{refreshingOrders ? 'Refreshing...' : 'Refresh Orders'}</span>
+          </button>
+        </div>
 
         {incoming.length === 0 ? (
           <div className="bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-6 text-light-on-surface-variant font-body text-body-md">
@@ -345,8 +424,8 @@ export const StaffOrdersTab: React.FC = () => {
       </section>
 
       {/* Active Kitchen vs History */}
-      <section className="bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-6 flex flex-col gap-4">
-        <div className="flex items-center gap-2 border-b border-light-outline-variant pb-3">
+      <section className="bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-4 sm:p-6 flex flex-col gap-4">
+        <div className="flex flex-wrap items-center gap-2 border-b border-light-outline-variant pb-3">
           <button
             type="button"
             onClick={() => setTab('active')}
@@ -386,8 +465,8 @@ export const StaffOrdersTab: React.FC = () => {
 
       {/* Reject Reason Modal */}
       {rejectTarget && (
-        <div className="fixed inset-0 z-50 bg-[#171414]/60 flex items-center justify-center p-4">
-          <div className="bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-6 max-w-md w-full flex flex-col gap-4">
+        <div className="fixed inset-0 z-50 bg-[#171414]/60 flex items-center justify-center p-3 sm:p-4">
+          <div className="bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-5 sm:p-6 max-w-md w-full flex flex-col gap-4 max-h-[90dvh] overflow-y-auto">
             <h2 className="font-headline text-headline-sm">
               Reject Order {rejectTarget.orderNumber}?
             </h2>
@@ -400,7 +479,7 @@ export const StaffOrdersTab: React.FC = () => {
                 className="w-full rounded-lg border border-light-outline-variant bg-light-surface-container-low px-4 py-2.5 font-body text-body-md"
               />
             </label>
-            <div className="flex gap-2 justify-end">
+            <div className="flex flex-wrap gap-2 justify-end">
               <button
                 type="button"
                 onClick={() => setRejectTarget(null)}
@@ -410,11 +489,13 @@ export const StaffOrdersTab: React.FC = () => {
               </button>
               <button
                 type="button"
+                disabled={updatingOrderId === rejectTarget.id}
                 onClick={() => {
-                  void updateOrderStatus(rejectTarget.id, 'REJECTED', rejectReason);
+                  const target = rejectTarget;
                   setRejectTarget(null);
+                  void handleStatusChange(target.id, 'REJECTED', rejectReason);
                 }}
-                className="px-4 py-2 rounded-lg bg-light-error text-white font-label text-label-md"
+                className="px-4 py-2 rounded-lg bg-light-error text-white font-label text-label-md disabled:opacity-50"
               >
                 Confirm Rejection
               </button>

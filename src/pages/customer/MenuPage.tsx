@@ -30,7 +30,7 @@ export const MenuPage: React.FC<{ initialCategory?: string; initialQuery?: strin
   }, [products, selectedCat, searchQuery]);
 
   return (
-    <div className="max-w-[1280px] mx-auto w-full px-4 sm:px-page-margin py-10 flex flex-col gap-8">
+    <div className="max-w-[1280px] mx-auto w-full px-4 sm:px-page-margin py-8 sm:py-10 flex flex-col gap-6 sm:gap-8">
       {/* Header & Search */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-light-outline-variant pb-6">
         <div className="flex flex-col gap-2">
@@ -62,7 +62,7 @@ export const MenuPage: React.FC<{ initialCategory?: string; initialQuery?: strin
           <button
             type="button"
             onClick={() => setSelectedCat('ALL')}
-            className={`px-4 py-2 rounded-lg font-label text-label-md transition-colors whitespace-nowrap ${
+            className={`px-3.5 sm:px-4 py-2 rounded-lg font-label text-label-sm sm:text-label-md transition-colors ${
               selectedCat === 'ALL'
                 ? 'bg-[#38251F] text-[#FFF8F5]'
                 : 'bg-light-surface-container-low border border-light-outline-variant text-[#171414] hover:bg-light-surface-container'
@@ -75,7 +75,7 @@ export const MenuPage: React.FC<{ initialCategory?: string; initialQuery?: strin
               key={cat.id}
               type="button"
               onClick={() => setSelectedCat(cat.name)}
-              className={`px-4 py-2 rounded-lg font-label text-label-md transition-colors whitespace-nowrap ${
+              className={`px-3.5 sm:px-4 py-2 rounded-lg font-label text-label-sm sm:text-label-md transition-colors ${
                 selectedCat === cat.name
                   ? 'bg-[#38251F] text-[#FFF8F5]'
                   : 'bg-light-surface-container-low border border-light-outline-variant text-[#171414] hover:bg-light-surface-container'
@@ -152,7 +152,7 @@ export const MenuPage: React.FC<{ initialCategory?: string; initialQuery?: strin
                 </div>
               </button>
 
-              <div className="px-5 pb-5 pt-3 border-t border-light-outline-variant flex items-center justify-between gap-3">
+              <div className="px-4 sm:px-5 pb-4 sm:pb-5 pt-3 border-t border-light-outline-variant flex flex-wrap items-center justify-between gap-2.5">
                 <span className="font-mono text-title-md text-[#38251F] font-semibold tabular-nums">
                   {formatTZS(dish.price)}
                 </span>

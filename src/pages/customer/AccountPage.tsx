@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Bell, CalendarDays, UserCircle2, Users } from 'lucide-react';
+import { AlertCircle, Bell, CalendarDays, RefreshCw, UserCircle2, Users } from 'lucide-react';
 import { formatTZS } from '../../data/seedData';
 import { useStore } from '../../context/StoreContext';
 import { SafeImage } from '../../components/SafeImage';
@@ -29,11 +29,14 @@ export const AccountPage: React.FC = () => {
     language,
     setLanguage,
     t,
+    authReady,
     firebaseUser,
     userProfile,
     isAdmin,
     orders,
+    ordersError,
     reservations,
+    refreshCustomerServerOrders,
     openAuthModal,
     updateCustomerProfile,
     addSavedAddress,
@@ -54,6 +57,7 @@ export const AccountPage: React.FC = () => {
   const [cancellingId, setCancellingId] = useState<string | null>(null);
   const [cancelReason, setCancelReason] = useState('');
   const [cancelBusy, setCancelBusy] = useState(false);
+  const [refreshingOrders, setRefreshingOrders] = useState(false);
 
   useEffect(() => {
     if (userProfile) {
@@ -62,15 +66,33 @@ export const AccountPage: React.FC = () => {
     }
   }, [userProfile]);
 
+  useEffect(() => {
+    if (!firebaseUser?.uid) return;
+    setRefreshingOrders(true);
+    void refreshCustomerServerOrders().finally(() => {
+      setRefreshingOrders(false);
+    });
+  }, [firebaseUser?.uid, refreshCustomerServerOrders]);
+
+  if (!authReady && !firebaseUser) {
+    return (
+      <div className="max-w-[1280px] mx-auto w-full px-4 sm:px-page-margin py-section text-center flex flex-col items-center gap-3">
+        <p className="font-body text-body-md text-light-on-surface-variant">
+          Restoring your Kisinia account...
+        </p>
+      </div>
+    );
+  }
+
   if (!firebaseUser || !userProfile) {
     return (
-      <div className="max-w-[1280px] mx-auto px-page-margin py-section text-center flex flex-col items-center gap-4">
+      <div className="max-w-[1280px] mx-auto w-full px-4 sm:px-page-margin py-section text-center flex flex-col items-center gap-4">
         <UserCircle2 className="w-12 h-12 text-[#38251F]" />
         <h1 className="font-headline text-headline-md">{t.account.signInTitle}</h1>
         <p className="font-body text-body-md text-light-on-surface-variant max-w-md">
           {t.account.signInDesc}
         </p>
-        <div className="flex gap-3">
+        <div className="flex flex-wrap justify-center gap-3">
           <button
             type="button"
             onClick={() => openAuthModal('login', 'CUSTOMER')}
@@ -133,26 +155,26 @@ export const AccountPage: React.FC = () => {
   };
 
   return (
-    <div className="max-w-[1280px] mx-auto w-full px-4 sm:px-page-margin py-8 flex flex-col gap-8">
+    <div className="max-w-[1280px] mx-auto w-full px-4 sm:px-page-margin py-6 sm:py-8 flex flex-col gap-6 sm:gap-8">
       {/* Header */}
-      <div className="bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex items-center gap-4">
+      <div className="bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex items-center gap-4 min-w-0">
           {userProfile.profileImage ? (
             <SafeImage
               src={userProfile.profileImage}
               alt={userProfile.fullName}
-              className="w-16 h-16 rounded-full object-cover border border-light-outline-variant"
+              className="w-14 h-14 sm:w-16 sm:h-16 rounded-full object-cover border border-light-outline-variant shrink-0"
             />
           ) : (
-            <div className="w-16 h-16 rounded-full bg-[#38251F] text-[#FFF8F5] font-headline text-headline-sm flex items-center justify-center">
+            <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-[#38251F] text-[#FFF8F5] font-headline text-headline-sm flex items-center justify-center shrink-0">
               {userProfile.fullName.slice(0, 2).toUpperCase()}
             </div>
           )}
-          <div>
-            <h1 className="font-headline text-headline-md text-[#171414]">
+          <div className="min-w-0">
+            <h1 className="font-headline text-headline-md text-[#171414] break-words">
               {userProfile.fullName}
             </h1>
-            <p className="font-body text-body-md text-light-on-surface-variant">
+            <p className="font-body text-body-md text-light-on-surface-variant break-all">
               {userProfile.email}
               {isAdmin && ' · Kisinia Staff'}
             </p>
@@ -301,23 +323,23 @@ export const AccountPage: React.FC = () => {
                 {addresses.map((addr) => (
                   <div
                     key={addr.id}
-                    className="p-3 rounded-lg bg-light-surface-container-low border border-light-outline-variant flex items-center justify-between gap-2"
+                    className="p-3 rounded-lg bg-light-surface-container-low border border-light-outline-variant flex flex-wrap items-center justify-between gap-2"
                   >
-                    <div>
+                    <div className="min-w-0">
                       <span className="font-title text-title-sm block">{addr.label}</span>
-                      <span className="font-body text-body-sm text-light-on-surface-variant">
+                      <span className="font-body text-body-sm text-light-on-surface-variant break-words">
                         {addr.address}
                       </span>
                     </div>
                     {addr.isDefault ? (
-                      <span className="font-label text-label-sm text-[#38251F]">
+                      <span className="font-label text-label-sm text-[#38251F] shrink-0">
                         {t.account.defaultBadge}
                       </span>
                     ) : (
                       <button
                         type="button"
                         onClick={() => void setDefaultAddress(addr.id)}
-                        className="font-label text-label-sm text-[#38251F] hover:underline"
+                        className="font-label text-label-sm text-[#38251F] hover:underline shrink-0"
                       >
                         {t.account.setDefault}
                       </button>
@@ -490,9 +512,36 @@ export const AccountPage: React.FC = () => {
           </section>
 
           <section className="bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-6 flex flex-col gap-4">
-            <h2 className="font-headline text-headline-sm">
-              {t.account.orderHistory} ({myOrders.length})
-            </h2>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className="font-headline text-headline-sm">
+                {t.account.orderHistory} ({myOrders.length})
+              </h2>
+              <button
+                type="button"
+                disabled={refreshingOrders}
+                onClick={() => {
+                  setRefreshingOrders(true);
+                  void refreshCustomerServerOrders().finally(() => {
+                    setRefreshingOrders(false);
+                  });
+                }}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-light-outline-variant font-label text-label-sm hover:bg-light-surface-container-low disabled:opacity-50"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${refreshingOrders ? 'animate-spin' : ''}`} />
+                <span>{refreshingOrders ? 'Refreshing...' : 'Refresh Orders'}</span>
+              </button>
+            </div>
+
+            {ordersError && (
+              <div
+                role="alert"
+                className="p-3 rounded-lg bg-light-error-container text-light-on-error-container font-body text-body-sm flex items-start gap-2"
+              >
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                <span>{ordersError}</span>
+              </div>
+            )}
+
             {myOrders.length === 0 ? (
               <p className="font-body text-body-md text-light-on-surface-variant">
                 {t.account.noOrders}
@@ -504,8 +553,8 @@ export const AccountPage: React.FC = () => {
                     key={order.id}
                     className="p-4 rounded-lg border border-light-outline-variant flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                   >
-                    <div>
-                      <div className="flex items-center gap-2 text-body-sm">
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2 text-body-sm">
                         <span className="font-mono text-mono-md text-[#38251F]">
                           {order.orderNumber}
                         </span>
@@ -514,14 +563,14 @@ export const AccountPage: React.FC = () => {
                           {order.orderStatus}
                         </span>
                       </div>
-                      <h3 className="font-title text-title-md text-[#171414]">
+                      <h3 className="font-title text-title-md text-[#171414] break-words">
                         {order.items.map((i) => `${i.quantity}x ${i.name}`).join(', ')}
                       </h3>
                       <p className="font-mono text-body-sm text-light-on-surface-variant tabular-nums">
                         {formatTZS(order.total)}
                       </p>
                     </div>
-                    <div className="flex items-center gap-2 shrink-0">
+                    <div className="flex flex-wrap items-center gap-2 shrink-0">
                       <button
                         type="button"
                         onClick={() => navigate({ view: 'tracking', orderId: order.id })}

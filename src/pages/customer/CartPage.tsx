@@ -47,7 +47,7 @@ export const CartPage: React.FC = () => {
   }
 
   return (
-    <div className="max-w-[1280px] mx-auto w-full px-4 sm:px-page-margin py-8 flex flex-col gap-8">
+    <div className="max-w-[1280px] mx-auto w-full px-4 sm:px-page-margin py-6 sm:py-8 flex flex-col gap-6 sm:gap-8">
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-light-outline-variant pb-4">
         <div>
           <h1 className="font-headline text-headline-lg text-[#171414]">{t.cart.title}</h1>
@@ -72,14 +72,14 @@ export const CartPage: React.FC = () => {
         </button>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">
         <div className="lg:col-span-8 bg-light-surface-container-lowest rounded-xl border border-light-outline-variant divide-y divide-light-outline-variant">
           {cart.map((item) => {
             const unitPrice =
               item.basePrice + item.selectedAddons.reduce((sum, a) => sum + a.price, 0);
             return (
-              <div key={item.id} className="p-5 flex flex-col sm:flex-row gap-4 justify-between">
-                <div className="flex gap-4 min-w-0">
+              <div key={item.id} className="p-4 sm:p-5 flex flex-col sm:flex-row gap-4 justify-between">
+                <div className="flex gap-3 sm:gap-4 min-w-0">
                   <SafeImage
                     src={item.image}
                     alt={item.name}
@@ -103,7 +103,7 @@ export const CartPage: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between sm:justify-end gap-4 shrink-0">
+                <div className="flex flex-wrap items-center justify-between sm:justify-end gap-2.5 sm:gap-4 shrink-0">
                   <div className="inline-flex items-center rounded-lg border border-light-outline-variant bg-light-surface-container-low">
                     <button
                       type="button"
@@ -126,7 +126,7 @@ export const CartPage: React.FC = () => {
                     </button>
                   </div>
 
-                  <span className="font-mono text-title-md text-[#171414] tabular-nums min-w-[110px] text-right">
+                  <span className="font-mono text-title-md text-[#171414] tabular-nums sm:min-w-[110px] text-right">
                     {formatTZS(unitPrice * item.quantity)}
                   </span>
 
@@ -145,7 +145,7 @@ export const CartPage: React.FC = () => {
         </div>
 
         {/* Summary Card */}
-        <aside className="lg:col-span-4 bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-6 flex flex-col gap-5">
+        <aside className="lg:col-span-4 bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-5 sm:p-6 flex flex-col gap-5">
           <h2 className="font-headline text-headline-sm text-[#171414]">{t.cart.orderSummary}</h2>
           <div className="flex flex-col gap-2 text-body-md">
             <div className="flex justify-between">

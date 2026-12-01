@@ -378,13 +378,13 @@ export const StaffReservationsTab: React.FC = () => {
                 <span className="font-label text-label-md text-[#171414]">
                   Blocked Reservation Dates
                 </span>
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                   <input
                     type="date"
                     min={todayIso}
                     value={newBlockedDate}
                     onChange={(e) => setNewBlockedDate(e.target.value)}
-                    className="flex-1 rounded-lg border border-light-outline-variant bg-white px-3 py-2 font-mono text-body-sm"
+                    className="min-w-0 flex-1 rounded-lg border border-light-outline-variant bg-white px-3 py-2 font-mono text-body-sm"
                   />
                   <button
                     type="button"
@@ -394,7 +394,7 @@ export const StaffReservationsTab: React.FC = () => {
                         setNewBlockedDate('');
                       }
                     }}
-                    className="px-3.5 py-2 rounded-lg bg-[#38251F] text-[#FFF8F5] font-label text-label-sm inline-flex items-center gap-1"
+                    className="px-3.5 py-2 rounded-lg bg-[#38251F] text-[#FFF8F5] font-label text-label-sm inline-flex items-center gap-1 shrink-0"
                   >
                     <Plus className="w-4 h-4" />
                     <span>Block Date</span>
@@ -494,8 +494,8 @@ export const StaffReservationsTab: React.FC = () => {
       </section>
 
       {/* Filter Bar & Search */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="inline-flex flex-wrap rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-1 gap-1">
+      <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4">
+        <div className="w-full sm:w-auto inline-flex flex-wrap rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-1 gap-1">
           {[
             { id: 'pending', label: `Pending (${stats.pending})` },
             { id: 'today', label: `Today (${stats.todayCount})` },
@@ -507,7 +507,7 @@ export const StaffReservationsTab: React.FC = () => {
               key={item.id}
               type="button"
               onClick={() => setFilterTab(item.id as typeof filterTab)}
-              className={`px-3.5 py-2 rounded-lg font-label text-label-md transition-colors ${
+              className={`px-3 sm:px-3.5 py-2 rounded-lg font-label text-label-md transition-colors ${
                 filterTab === item.id
                   ? 'bg-[#38251F] text-[#FFF8F5]'
                   : 'text-light-on-surface-variant hover:text-[#171414]'
@@ -518,7 +518,7 @@ export const StaffReservationsTab: React.FC = () => {
           ))}
         </div>
 
-        <div className="relative min-w-[260px] flex-1 max-w-sm">
+        <div className="relative w-full sm:w-auto sm:min-w-[260px] sm:flex-1 sm:max-w-sm">
           <Search className="w-4 h-4 text-light-on-surface-variant absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="search"
@@ -532,7 +532,7 @@ export const StaffReservationsTab: React.FC = () => {
 
       {/* Reservations List */}
       {filteredReservations.length === 0 ? (
-        <div className="bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-10 text-center font-body text-body-md text-light-on-surface-variant">
+        <div className="bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-8 sm:p-10 text-center font-body text-body-md text-light-on-surface-variant">
           No reservations match this filter.
         </div>
       ) : (
@@ -545,7 +545,7 @@ export const StaffReservationsTab: React.FC = () => {
             return (
               <article
                 key={res.id}
-                className={`bg-light-surface-container-lowest rounded-xl p-5 flex flex-col gap-4 ${
+                className={`bg-light-surface-container-lowest rounded-xl p-4 sm:p-5 flex flex-col gap-4 ${
                   isPending
                     ? 'border-2 border-[#E8B8BC] shadow-sm'
                     : 'border border-light-outline-variant'
@@ -782,12 +782,12 @@ export const StaffReservationsTab: React.FC = () => {
       {/* Reject / Cancel Reason Modal */}
       {reasonModal && (
         <div
-          className="fixed inset-0 z-50 bg-black/55 flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-black/55 flex items-center justify-center p-3 sm:p-4"
           onClick={() => setReasonModal(null)}
         >
           <form
             onSubmit={handleConfirmReasonAction}
-            className="w-full max-w-md bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-6 flex flex-col gap-4"
+            className="w-full max-w-md bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-5 sm:p-6 flex flex-col gap-4 max-h-[90dvh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
             <h3 className="font-headline text-headline-sm text-[#171414]">
@@ -810,7 +810,7 @@ export const StaffReservationsTab: React.FC = () => {
                 className="rounded-lg border border-light-outline-variant bg-light-surface-container-low px-3.5 py-2.5 font-body text-body-md"
               />
             </label>
-            <div className="flex justify-end gap-2">
+            <div className="flex flex-wrap justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setReasonModal(null)}
@@ -832,12 +832,12 @@ export const StaffReservationsTab: React.FC = () => {
       {/* Edit Reservation & Staff Notes Modal */}
       {editTarget && (
         <div
-          className="fixed inset-0 z-50 bg-black/55 flex items-center justify-center p-4 overflow-y-auto"
+          className="fixed inset-0 z-50 bg-black/55 flex items-center justify-center p-3 sm:p-4 overflow-y-auto"
           onClick={() => setEditTarget(null)}
         >
           <form
             onSubmit={handleSaveEdit}
-            className="w-full max-w-lg bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-6 flex flex-col gap-4 my-auto"
+            className="w-full max-w-lg bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-5 sm:p-6 flex flex-col gap-4 my-auto max-h-[90dvh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-3">
@@ -932,7 +932,7 @@ export const StaffReservationsTab: React.FC = () => {
               />
             </label>
 
-            <div className="flex justify-end gap-2 pt-2">
+            <div className="flex flex-wrap justify-end gap-2 pt-2">
               <button
                 type="button"
                 onClick={() => setEditTarget(null)}

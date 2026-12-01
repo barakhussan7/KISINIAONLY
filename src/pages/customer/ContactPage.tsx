@@ -19,7 +19,7 @@ export const ContactPage: React.FC = () => {
   )}&body=${encodeURIComponent(bodyText)}`;
 
   return (
-    <div className="max-w-[1280px] mx-auto w-full px-4 sm:px-page-margin py-10 flex flex-col gap-10">
+    <div className="max-w-[1280px] mx-auto w-full px-4 sm:px-page-margin py-8 sm:py-10 flex flex-col gap-8 sm:gap-10">
       <div className="border-b border-light-outline-variant pb-6 flex flex-col gap-2">
         <span className="font-label text-label-md text-[#38251F]">Kisinia Restaurant</span>
         <h1 className="font-headline text-display-md text-[#171414]">{t.contact.title}</h1>
@@ -28,10 +28,10 @@ export const ContactPage: React.FC = () => {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">
         {/* Restaurant Details & Social Links */}
         <div className="lg:col-span-6 flex flex-col gap-6">
-          <div className="rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-6 flex flex-col gap-5">
+          <div className="rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-5 sm:p-6 flex flex-col gap-5">
             <div className="flex items-start gap-3">
               <MapPin className="w-5 h-5 text-[#38251F] shrink-0 mt-0.5" />
               <div>
@@ -78,13 +78,13 @@ export const ContactPage: React.FC = () => {
               </div>
             </div>
 
-            <div className="flex items-start gap-3">
+            <div className="flex items-start gap-3 min-w-0">
               <Mail className="w-5 h-5 text-[#38251F] shrink-0 mt-0.5" />
-              <div>
+              <div className="min-w-0">
                 <h2 className="font-label text-label-md text-[#5E4E4A]">{t.contact.emailLabel}</h2>
                 <a
                   href={`mailto:${kisiniaRestaurant.email}`}
-                  className="font-body text-body-lg text-[#38251F] font-medium hover:underline"
+                  className="font-body text-body-lg text-[#38251F] font-medium hover:underline break-all"
                 >
                   {kisiniaRestaurant.email}
                 </a>
@@ -139,7 +139,7 @@ export const ContactPage: React.FC = () => {
         </div>
 
         {/* Direct Inquiry Composer */}
-        <div className="lg:col-span-6 rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-6 sm:p-8 flex flex-col gap-5">
+        <div className="lg:col-span-6 rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-5 sm:p-8 flex flex-col gap-5">
           <div className="rounded-xl bg-[#38251F] text-[#FFF8F5] p-5 flex flex-wrap items-center justify-between gap-4">
             <div>
               <span className="font-title text-title-md block">Book a Table & Pre-Order Meals</span>
@@ -188,22 +188,22 @@ export const ContactPage: React.FC = () => {
             />
           </label>
 
-          <div className="flex flex-wrap gap-3 pt-1">
+          <div className="flex flex-col sm:flex-row flex-wrap gap-3 pt-1">
             <a
               href={whatsappHref}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center justify-center gap-2 flex-1 min-w-[200px] px-5 py-3 rounded-lg bg-[#38251F] text-[#FFF8F5] font-label text-label-lg hover:bg-[#171414] transition-colors"
+              className="inline-flex items-center justify-center gap-2 w-full sm:w-auto sm:flex-1 sm:min-w-[180px] px-5 py-3 rounded-lg bg-[#38251F] text-[#FFF8F5] font-label text-label-lg hover:bg-[#171414] transition-colors"
             >
-              <MessageCircle className="w-4 h-4" />
+              <MessageCircle className="w-4 h-4 shrink-0" />
               <span>{t.contact.sendWhatsApp}</span>
             </a>
 
             <a
               href={mailtoHref}
-              className="inline-flex items-center justify-center gap-2 flex-1 min-w-[180px] px-5 py-3 rounded-lg border border-light-outline-variant bg-light-surface-container-low text-[#171414] font-label text-label-lg hover:bg-light-surface-container transition-colors"
+              className="inline-flex items-center justify-center gap-2 w-full sm:w-auto sm:flex-1 sm:min-w-[160px] px-5 py-3 rounded-lg border border-light-outline-variant bg-light-surface-container-low text-[#171414] font-label text-label-lg hover:bg-light-surface-container transition-colors"
             >
-              <Mail className="w-4 h-4" />
+              <Mail className="w-4 h-4 shrink-0" />
               <span>{t.contact.sendEmail}</span>
             </a>
           </div>

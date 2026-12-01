@@ -413,14 +413,14 @@ export const ReservationPage: React.FC<{ initialReference?: string }> = ({ initi
             </p>
           </div>
 
-          <div className="inline-flex rounded-lg border border-[#E8B8BC]/30 bg-[#241916] p-1 self-start md:self-auto">
+          <div className="flex flex-wrap sm:inline-flex w-full sm:w-auto rounded-lg border border-[#E8B8BC]/30 bg-[#241916] p-1 self-start md:self-auto gap-1">
             <button
               type="button"
               onClick={() => {
                 setMode('book');
                 setFormError(null);
               }}
-              className={`px-4 py-2 rounded-md font-label text-label-md transition-colors whitespace-nowrap ${
+              className={`flex-1 sm:flex-initial px-3 sm:px-4 py-2 rounded-md font-label text-label-md transition-colors text-center sm:whitespace-nowrap ${
                 mode === 'book'
                   ? 'bg-[#E8B8BC] text-[#171414]'
                   : 'text-[#EAD9D6] hover:text-white'
@@ -434,7 +434,7 @@ export const ReservationPage: React.FC<{ initialReference?: string }> = ({ initi
                 setMode('lookup');
                 setLookupError(null);
               }}
-              className={`px-4 py-2 rounded-md font-label text-label-md transition-colors whitespace-nowrap ${
+              className={`flex-1 sm:flex-initial px-3 sm:px-4 py-2 rounded-md font-label text-label-md transition-colors text-center sm:whitespace-nowrap ${
                 mode === 'lookup'
                   ? 'bg-[#E8B8BC] text-[#171414]'
                   : 'text-[#EAD9D6] hover:text-white'
@@ -838,7 +838,9 @@ export const ReservationPage: React.FC<{ initialReference?: string }> = ({ initi
                     key={label}
                     type="button"
                     onClick={() => handleGoToStep(sNum)}
-                    className={`flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-left transition-colors ${
+                    className={`flex items-center gap-2 sm:gap-2.5 px-2.5 sm:px-3 py-2 sm:py-2.5 rounded-lg text-left transition-colors ${
+                      sNum === 5 ? 'col-span-2 sm:col-span-1' : ''
+                    } ${
                       isCurrent
                         ? 'bg-[#38251F] text-[#FFF8F5]'
                         : isCompleted
@@ -1047,7 +1049,7 @@ export const ReservationPage: React.FC<{ initialReference?: string }> = ({ initi
                   </div>
                 )}
 
-                <div className="pt-3 border-t border-light-outline-variant flex items-center justify-between gap-3">
+                <div className="pt-3 border-t border-light-outline-variant flex flex-wrap items-center justify-between gap-3">
                   <button
                     type="button"
                     onClick={() => handleGoToStep(1)}
@@ -1058,7 +1060,7 @@ export const ReservationPage: React.FC<{ initialReference?: string }> = ({ initi
                   <button
                     type="button"
                     onClick={() => handleGoToStep(3)}
-                    className="px-6 py-3 rounded-lg bg-[#38251F] text-[#FFF8F5] font-label text-label-lg hover:bg-[#171414]"
+                    className="flex-1 sm:flex-initial px-6 py-3 rounded-lg bg-[#38251F] text-[#FFF8F5] font-label text-label-lg hover:bg-[#171414]"
                   >
                     {isSw ? 'Endelea: Idadi ya Wageni' : 'Continue to Guests'}
                   </button>
@@ -1140,7 +1142,7 @@ export const ReservationPage: React.FC<{ initialReference?: string }> = ({ initi
                   </div>
                 </div>
 
-                <div className="pt-3 border-t border-light-outline-variant flex items-center justify-between gap-3">
+                <div className="pt-3 border-t border-light-outline-variant flex flex-wrap items-center justify-between gap-3">
                   <button
                     type="button"
                     onClick={() => handleGoToStep(2)}
@@ -1151,7 +1153,7 @@ export const ReservationPage: React.FC<{ initialReference?: string }> = ({ initi
                   <button
                     type="button"
                     onClick={() => handleGoToStep(4)}
-                    className="px-6 py-3 rounded-lg bg-[#38251F] text-[#FFF8F5] font-label text-label-lg hover:bg-[#171414]"
+                    className="flex-1 sm:flex-initial px-6 py-3 rounded-lg bg-[#38251F] text-[#FFF8F5] font-label text-label-lg hover:bg-[#171414]"
                   >
                     {isSw ? 'Endelea: Chagua Chakula' : 'Continue to Meal Selection'}
                   </button>

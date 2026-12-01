@@ -78,14 +78,14 @@ export const AuthModal: React.FC = () => {
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-[#171414]/65 backdrop-blur-xs flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 bg-[#171414]/65 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="auth-modal-title"
     >
-      <div className="bg-light-surface-container-lowest rounded-xl border border-light-outline-variant shadow-2xl max-w-md w-full p-6 sm:p-8 flex flex-col gap-5 max-h-[90vh] overflow-y-auto">
+      <div className="bg-light-surface-container-lowest rounded-xl border border-light-outline-variant shadow-2xl max-w-md w-full p-5 sm:p-8 flex flex-col gap-5 max-h-[90dvh] overflow-y-auto">
         <div className="flex items-start justify-between gap-3">
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 min-w-0">
             <div className="rounded-lg bg-[#38251F] p-1.5 border border-[#E8B8BC]/30 shrink-0">
               <img
                 src={platformSettings.platformLogo || KISINIA_LOGO_URL}
@@ -93,7 +93,7 @@ export const AuthModal: React.FC = () => {
                 className="h-9 w-auto object-contain rounded"
               />
             </div>
-            <div className="flex flex-col gap-0.5">
+            <div className="flex flex-col gap-0.5 min-w-0">
               <h2 id="auth-modal-title" className="font-headline text-headline-sm text-[#171414]">
                 {authModalMode === 'login'
                   ? t.auth.signInTitle
@@ -227,7 +227,7 @@ export const AuthModal: React.FC = () => {
           </>
         )}
 
-        <div className="flex items-center justify-between text-body-sm text-light-on-surface-variant pt-1">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-body-sm text-light-on-surface-variant pt-1">
           {authModalMode === 'login' ? (
             <>
               <button

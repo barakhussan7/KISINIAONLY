@@ -9,22 +9,26 @@ import {
   YAxis,
 } from 'recharts';
 import {
-  CalendarDays,
-  LayoutDashboard,
-  ClipboardList,
-  UtensilsCrossed,
-  Tag,
-  Images,
-  Settings,
+  AlertTriangle,
   ArrowLeft,
+  CalendarDays,
+  ClipboardList,
   Eye,
   EyeOff,
+  Images,
   KeyRound,
+  LayoutDashboard,
   Lock,
   LogOut,
   MapPin,
+  Menu,
   Phone,
+  RefreshCw,
+  Settings,
+  Tag,
   User,
+  UtensilsCrossed,
+  X,
 } from 'lucide-react';
 import { IMAGES, KISINIA_LOGO_URL, formatTZS } from '../../data/seedData';
 import { useStore } from '../../context/StoreContext';
@@ -48,6 +52,7 @@ export const StaffPortalPage: React.FC<{ initialTab?: StaffTab }> = ({
     changeStaffCredentials,
     navigate,
     kisiniaRestaurant,
+    hasSeededRestaurant,
     toggleKisiniaOpen,
     orders,
     reservations,
@@ -56,10 +61,24 @@ export const StaffPortalPage: React.FC<{ initialTab?: StaffTab }> = ({
     platformSettings,
     savePlatformSettings,
     seedStarterKisinia,
+    serverHealth,
+    publicStateError,
+    refreshPublicOverrides,
   } = useStore();
 
   const [activeTab, setActiveTab] = useState<StaffTab>(initialTab);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [seeding, setSeeding] = useState(false);
+  const [settingsDirty, setSettingsDirty] = useState(false);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileMenuOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [mobileMenuOpen]);
 
   // Staff sign-in form state
   const [loginUsername, setLoginUsername] = useState('');
@@ -114,6 +133,29 @@ export const StaffPortalPage: React.FC<{ initialTab?: StaffTab }> = ({
   const [facebookUrl, setFacebookUrl] = useState(platformSettings.facebookUrl || '');
   const [tiktokUrl, setTiktokUrl] = useState(platformSettings.tiktokUrl || '');
   const [savingSettings, setSavingSettings] = useState(false);
+  const [settingsError, setSettingsError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (settingsDirty) return;
+    setPlatformName(platformSettings.platformName);
+    setTagline(platformSettings.tagline || '');
+    setHeroHeadline(platformSettings.heroHeadline || '');
+    setHeroSubheadline(platformSettings.heroSubheadline || '');
+    setAboutTitle(platformSettings.aboutTitle || '');
+    setAboutStory(platformSettings.aboutStory || '');
+    setContactEmail(platformSettings.contactEmail);
+    setContactPhone(platformSettings.contactPhone);
+    setWhatsappNumber(platformSettings.whatsappNumber || '');
+    setAddress(platformSettings.address || kisiniaRestaurant.address);
+    setArea(platformSettings.area || kisiniaRestaurant.area);
+    setOpeningHours(platformSettings.openingHours || kisiniaRestaurant.openingHours);
+    setDeliveryFee(String(platformSettings.deliveryFee ?? kisiniaRestaurant.deliveryFee));
+    setMinimumOrder(String(platformSettings.minimumOrder ?? kisiniaRestaurant.minimumOrder));
+    setPrepTime(platformSettings.prepTime || kisiniaRestaurant.prepTime);
+    setInstagramUrl(platformSettings.instagramUrl || '');
+    setFacebookUrl(platformSettings.facebookUrl || '');
+    setTiktokUrl(platformSettings.tiktokUrl || '');
+  }, [platformSettings, kisiniaRestaurant, settingsDirty]);
 
   const pendingOrders = orders.filter((o) =>
     ['PENDING', 'ACCEPTED', 'PREPARING', 'READY'].includes(o.orderStatus)
@@ -160,8 +202,8 @@ export const StaffPortalPage: React.FC<{ initialTab?: StaffTab }> = ({
 
   if (!isStaffAuthenticated) {
     return (
-      <div className="min-h-screen bg-light-surface flex flex-col items-center justify-center p-6">
-        <div className="max-w-md w-full bg-light-surface-container-lowest rounded-xl border border-light-outline-variant shadow-sm p-8 flex flex-col gap-5">
+      <div className="min-h-screen bg-light-surface flex flex-col items-center justify-center p-4 sm:p-6">
+        <div className="max-w-md w-full bg-light-surface-container-lowest rounded-xl border border-light-outline-variant shadow-sm p-5 sm:p-8 flex flex-col gap-5">
           <div className="flex flex-col items-center text-center gap-3">
             <div className="rounded-xl bg-[#38251F] p-2 border border-[#E8B8BC]/30">
               <img
@@ -275,7 +317,7 @@ export const StaffPortalPage: React.FC<{ initialTab?: StaffTab }> = ({
   const handleSeed = async () => {
     setSeeding(true);
     try {
-      await seedStarterKisinia();
+      await seedStarterKisinia({ overwriteExisting: false });
     } finally {
       setSeeding(false);
     }
@@ -327,6 +369,7 @@ export const StaffPortalPage: React.FC<{ initialTab?: StaffTab }> = ({
 
   const handleSaveSettings = async (e: React.FormEvent) => {
     e.preventDefault();
+    setSettingsError(null);
     setSavingSettings(true);
     try {
       await savePlatformSettings({
@@ -349,6 +392,11 @@ export const StaffPortalPage: React.FC<{ initialTab?: StaffTab }> = ({
         facebookUrl: facebookUrl.trim(),
         tiktokUrl: tiktokUrl.trim(),
       });
+      setSettingsDirty(false);
+    } catch (err) {
+      setSettingsError(
+        err instanceof Error ? err.message : 'Failed to save restaurant settings.'
+      );
     } finally {
       setSavingSettings(false);
     }
@@ -356,8 +404,128 @@ export const StaffPortalPage: React.FC<{ initialTab?: StaffTab }> = ({
 
   return (
     <div className="min-h-screen bg-light-surface text-[#171414] flex flex-col lg:flex-row">
-      {/* Staff Sidebar */}
-      <aside className="lg:w-64 bg-[#171414] text-[#FFF8F5] border-b lg:border-b-0 lg:border-r border-[#38251F] p-5 flex flex-col justify-between gap-6 shrink-0">
+      {/* Mobile / Tablet Sticky Staff Top Bar */}
+      <header className="lg:hidden sticky top-0 z-30 bg-[#171414] text-[#FFF8F5] border-b border-[#38251F] px-3 sm:px-5 h-16 flex items-center justify-between gap-2 shrink-0">
+        <div className="flex items-center gap-2.5 min-w-0 flex-1">
+          <div className="rounded-lg bg-[#38251F] p-1 border border-[#E8B8BC]/30 shrink-0">
+            <img
+              src={platformSettings.platformLogo || KISINIA_LOGO_URL}
+              alt="Kisinia Restaurant"
+              className="h-8 w-auto object-contain rounded"
+            />
+          </div>
+          <div className="min-w-0">
+            <span className="font-headline text-title-md block truncate">Kisinia Staff</span>
+            <span className="font-label text-label-sm text-[#E8B8BC] block truncate">
+              {navTabs.find((x) => x.id === activeTab)?.label}
+            </span>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={() => void toggleKisiniaOpen()}
+            className={`px-2.5 py-1.5 rounded-lg font-label text-label-sm ${
+              kisiniaRestaurant.isOpen ? 'bg-[#1E7E4E] text-white' : 'bg-light-error text-white'
+            }`}
+          >
+            {kisiniaRestaurant.isOpen ? 'Open' : 'Closed'}
+          </button>
+
+          <button
+            type="button"
+            aria-label={mobileMenuOpen ? 'Close staff navigation menu' : 'Open staff navigation menu'}
+            aria-expanded={mobileMenuOpen}
+            aria-controls="staff-mobile-drawer"
+            onClick={() => setMobileMenuOpen((prev) => !prev)}
+            className="p-2 rounded-lg bg-[#38251F] text-[#FFF8F5] hover:bg-[#4B342D] transition-colors"
+          >
+            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          </button>
+        </div>
+      </header>
+
+      {/* Mobile / Tablet Staff Slide-Down Navigation Drawer */}
+      {mobileMenuOpen && (
+        <div className="lg:hidden fixed inset-x-0 top-16 bottom-0 z-40">
+          <div
+            className="absolute inset-0 bg-[#171414]/55 backdrop-blur-[1px]"
+            aria-hidden="true"
+            onClick={() => setMobileMenuOpen(false)}
+          />
+          <nav
+            id="staff-mobile-drawer"
+            aria-label="Staff navigation"
+            className="relative bg-[#171414] text-[#FFF8F5] border-b border-[#38251F] px-4 py-4 flex flex-col gap-3 max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain shadow-xl"
+          >
+            <div className="flex flex-col gap-1">
+              {navTabs.map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => {
+                    setActiveTab(tab.id);
+                    setMobileMenuOpen(false);
+                  }}
+                  className={`inline-flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg font-label text-label-md text-left transition-colors ${
+                    activeTab === tab.id
+                      ? 'bg-[#E8B8BC] text-[#171414]'
+                      : 'text-[#EAD9D6] hover:bg-[#38251F]'
+                  }`}
+                >
+                  {tab.icon}
+                  <span>{tab.label}</span>
+                </button>
+              ))}
+            </div>
+
+            <div className="flex flex-col gap-2 pt-3 border-t border-[#38251F]">
+              <button
+                type="button"
+                onClick={() => {
+                  void toggleKisiniaOpen();
+                  setMobileMenuOpen(false);
+                }}
+                className={`w-full py-2.5 px-3 rounded-lg font-label text-label-sm text-center ${
+                  kisiniaRestaurant.isOpen
+                    ? 'bg-[#1E7E4E] text-white'
+                    : 'bg-light-error text-white'
+                }`}
+              >
+                {kisiniaRestaurant.isOpen ? 'Status: Open Online' : 'Status: Closed Online'}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  navigate({ view: 'home' });
+                }}
+                className="inline-flex items-center justify-center gap-2 w-full py-2.5 px-3 rounded-lg border border-[#38251F] text-[#EAD9D6] hover:text-white font-label text-label-sm"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                <span>{t.manage.backWebsite}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  void logoutStaff();
+                }}
+                className="inline-flex items-center justify-center gap-2 w-full py-2.5 px-3 rounded-lg bg-[#38251F] text-[#E8B8BC] hover:bg-[#4B342D] hover:text-white font-label text-label-sm transition-colors"
+              >
+                <LogOut className="w-3.5 h-3.5" />
+                <span>Sign Out</span>
+              </button>
+            </div>
+          </nav>
+        </div>
+      )}
+
+      {/* Desktop Staff Sidebar */}
+      <aside className="hidden lg:flex lg:w-64 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto bg-[#171414] text-[#FFF8F5] border-r border-[#38251F] p-5 flex-col justify-between gap-6 shrink-0">
         <div className="flex flex-col gap-6">
           <div className="flex items-center gap-3">
             <div className="rounded-lg bg-[#38251F] p-1 border border-[#E8B8BC]/30">
@@ -373,7 +541,7 @@ export const StaffPortalPage: React.FC<{ initialTab?: StaffTab }> = ({
             </div>
           </div>
 
-          <nav className="flex lg:flex-col gap-1.5 overflow-x-auto pb-1 lg:pb-0">
+          <nav className="flex flex-col gap-1.5" aria-label="Desktop staff navigation">
             {navTabs.map((tab) => (
               <button
                 key={tab.id}
@@ -426,9 +594,9 @@ export const StaffPortalPage: React.FC<{ initialTab?: StaffTab }> = ({
       </aside>
 
       {/* Main Content */}
-      <div className="flex-1 p-5 sm:p-8 max-w-6xl w-full flex flex-col gap-6">
-        <header className="flex flex-wrap items-center justify-between gap-4 border-b border-light-outline-variant pb-4">
-          <div>
+      <div className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 max-w-6xl w-full flex flex-col gap-6">
+        <header className="flex flex-wrap items-center justify-between gap-3 sm:gap-4 border-b border-light-outline-variant pb-4">
+          <div className="min-w-0">
             <h1 className="font-headline text-headline-lg text-[#171414]">
               {navTabs.find((x) => x.id === activeTab)?.label}
             </h1>
@@ -442,9 +610,49 @@ export const StaffPortalPage: React.FC<{ initialTab?: StaffTab }> = ({
             onClick={handleSeed}
             className="px-4 py-2 rounded-lg border border-light-outline-variant bg-light-surface-container-lowest font-label text-label-md hover:bg-light-surface-container disabled:opacity-50"
           >
-            {seeding ? 'Seeding...' : 'Seed Starter Kisinia Data'}
+            {seeding
+              ? 'Syncing...'
+              : hasSeededRestaurant
+              ? 'Add Missing Starter Items'
+              : 'Seed Starter Kisinia Data'}
           </button>
         </header>
+
+        {(publicStateError ||
+          serverHealth?.database?.supabasePostgres?.supabaseTablesReady === false ||
+          serverHealth?.auth?.staffSessionSecretConfigured === false) && (
+          <div
+            role="alert"
+            className="rounded-xl border border-light-error/40 bg-light-error-container text-light-on-error-container p-4 flex flex-wrap items-center justify-between gap-3"
+          >
+            <div className="flex items-start gap-2.5">
+              <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5" />
+              <div className="font-body text-body-sm">
+                {publicStateError ? (
+                  <p>{publicStateError}</p>
+                ) : serverHealth?.database?.supabasePostgres?.supabaseTablesReady === false ? (
+                  <p>
+                    Database connection issue: Supabase tables are not ready or missing credentials (
+                    {serverHealth.database.supabasePostgres.persistenceMode}). Configure{' '}
+                    <code>SUPABASE_URL</code> and <code>SUPABASE_SERVICE_ROLE_KEY</code> so changes persist across sessions.
+                  </p>
+                ) : (
+                  <p>
+                    <code>STAFF_SESSION_SECRET</code> is not configured on this server. Set it in production environment variables so staff sessions persist across server restarts.
+                  </p>
+                )}
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => void refreshPublicOverrides()}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-light-outline-variant text-[#171414] font-label text-label-sm"
+            >
+              <RefreshCw className="w-3.5 h-3.5" />
+              <span>Retry</span>
+            </button>
+          </div>
+        )}
 
         {activeTab === 'dashboard' && (
           <div className="flex flex-col gap-6">
@@ -503,9 +711,9 @@ export const StaffPortalPage: React.FC<{ initialTab?: StaffTab }> = ({
             )}
 
             <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-              <div className="lg:col-span-7 bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-6 flex flex-col gap-4">
+              <div className="lg:col-span-7 min-w-0 bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-4 sm:p-6 flex flex-col gap-4">
                 <h2 className="font-headline text-headline-sm">7-Day Order Revenue (TZS)</h2>
-                <div className="h-64 w-full">
+                <div className="h-56 sm:h-64 w-full min-w-0">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={chartData}>
                       <CartesianGrid strokeDasharray="3 3" stroke="#EAD9D6" />
@@ -518,7 +726,7 @@ export const StaffPortalPage: React.FC<{ initialTab?: StaffTab }> = ({
                 </div>
               </div>
 
-              <div className="lg:col-span-5 bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-6 flex flex-col gap-4">
+              <div className="lg:col-span-5 min-w-0 bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-4 sm:p-6 flex flex-col gap-4">
                 <h2 className="font-headline text-headline-sm">Popular Dishes</h2>
                 <div className="flex flex-col gap-3">
                   {products
@@ -552,7 +760,7 @@ export const StaffPortalPage: React.FC<{ initialTab?: StaffTab }> = ({
             </section>
 
             {/* Latest Customer Orders Preview */}
-            <section className="bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-6 flex flex-col gap-4">
+            <section className="bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-4 sm:p-6 flex flex-col gap-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <h2 className="font-headline text-headline-sm text-[#171414]">
@@ -590,32 +798,32 @@ export const StaffPortalPage: React.FC<{ initialTab?: StaffTab }> = ({
                           <span className="font-label text-label-sm px-2 py-0.5 rounded bg-white border border-light-outline-variant text-[#171414]">
                             {order.orderStatus}
                           </span>
-                          <span className="font-label text-label-sm text-[#5E4E4A]">
+                          <span className="font-label text-label-sm text-[#5E4E4A] break-words">
                             {order.paymentMethod.replace(/_/g, ' ')} ({order.paymentStatus.replace(/_/g, ' ')})
                           </span>
                         </div>
 
                         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-body-sm text-[#171414]">
                           <span className="inline-flex items-center gap-1.5 font-medium">
-                            <User className="w-3.5 h-3.5 text-[#38251F]" />
-                            {order.customerDetails?.fullName || 'Customer'}
+                            <User className="w-3.5 h-3.5 text-[#38251F] shrink-0" />
+                            <span className="break-words">{order.customerDetails?.fullName || 'Customer'}</span>
                           </span>
                           {order.customerDetails?.phone && (
                             <a
                               href={`tel:${order.customerDetails.phone.replace(/\s+/g, '')}`}
-                              className="inline-flex items-center gap-1.5 font-mono font-semibold text-[#38251F] hover:underline tabular-nums"
+                              className="inline-flex items-center gap-1.5 font-mono font-semibold text-[#38251F] hover:underline tabular-nums break-all"
                             >
-                              <Phone className="w-3.5 h-3.5" />
+                              <Phone className="w-3.5 h-3.5 shrink-0" />
                               {order.customerDetails.phone}
                             </a>
                           )}
-                          <span className="inline-flex items-center gap-1.5 text-light-on-surface-variant">
-                            <MapPin className="w-3.5 h-3.5 text-[#38251F]" />
-                            {order.deliveryAddress}
+                          <span className="inline-flex items-start gap-1.5 text-light-on-surface-variant break-words min-w-0">
+                            <MapPin className="w-3.5 h-3.5 text-[#38251F] shrink-0 mt-0.5" />
+                            <span className="break-words">{order.deliveryAddress}</span>
                           </span>
                         </div>
 
-                        <p className="font-body text-body-sm text-light-on-surface-variant">
+                        <p className="font-body text-body-sm text-light-on-surface-variant break-words">
                           {order.items
                             .map(
                               (item) =>
@@ -668,7 +876,7 @@ export const StaffPortalPage: React.FC<{ initialTab?: StaffTab }> = ({
             {/* Staff Portal Login Credentials Card */}
             <form
               onSubmit={handleChangeCredentials}
-              className="bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-6 flex flex-col gap-5"
+              className="bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-4 sm:p-6 flex flex-col gap-5"
             >
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5">
@@ -785,11 +993,31 @@ export const StaffPortalPage: React.FC<{ initialTab?: StaffTab }> = ({
 
             <form
               onSubmit={handleSaveSettings}
-              className="bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-6 flex flex-col gap-6"
+              className="bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-4 sm:p-6 flex flex-col gap-6"
             >
-              <h2 className="font-headline text-headline-sm text-[#171414]">
-                Kisinia Restaurant Profile & Website Settings
-              </h2>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h2 className="font-headline text-headline-sm text-[#171414]">
+                  Kisinia Restaurant Profile & Website Settings
+                </h2>
+                {settingsDirty && (
+                  <button
+                    type="button"
+                    onClick={() => setSettingsDirty(false)}
+                    className="px-3 py-1.5 rounded-lg border border-light-outline-variant font-label text-label-sm hover:bg-light-surface-container-low"
+                  >
+                    Reset Unsaved Edits
+                  </button>
+                )}
+              </div>
+
+              {settingsError && (
+                <div
+                  role="alert"
+                  className="p-3 rounded-lg bg-light-error-container text-light-on-error-container font-body text-body-sm"
+                >
+                  {settingsError}
+                </div>
+              )}
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               <ImageUploader
@@ -910,7 +1138,10 @@ export const StaffPortalPage: React.FC<{ initialTab?: StaffTab }> = ({
                   type="text"
                   required
                   value={platformName}
-                  onChange={(e) => setPlatformName(e.target.value)}
+                  onChange={(e) => {
+                    setSettingsDirty(true);
+                    setPlatformName(e.target.value);
+                  }}
                   className="rounded-lg border border-light-outline-variant bg-light-surface-container-low px-3.5 py-2.5 font-body text-body-md"
                 />
               </label>
@@ -919,7 +1150,10 @@ export const StaffPortalPage: React.FC<{ initialTab?: StaffTab }> = ({
                 <input
                   type="text"
                   value={tagline}
-                  onChange={(e) => setTagline(e.target.value)}
+                  onChange={(e) => {
+                    setSettingsDirty(true);
+                    setTagline(e.target.value);
+                  }}
                   className="rounded-lg border border-light-outline-variant bg-light-surface-container-low px-3.5 py-2.5 font-body text-body-md"
                 />
               </label>
@@ -930,7 +1164,10 @@ export const StaffPortalPage: React.FC<{ initialTab?: StaffTab }> = ({
               <input
                 type="text"
                 value={heroHeadline}
-                onChange={(e) => setHeroHeadline(e.target.value)}
+                onChange={(e) => {
+                  setSettingsDirty(true);
+                  setHeroHeadline(e.target.value);
+                }}
                 className="rounded-lg border border-light-outline-variant bg-light-surface-container-low px-3.5 py-2.5 font-body text-body-md"
               />
             </label>
@@ -940,7 +1177,10 @@ export const StaffPortalPage: React.FC<{ initialTab?: StaffTab }> = ({
               <textarea
                 rows={2}
                 value={heroSubheadline}
-                onChange={(e) => setHeroSubheadline(e.target.value)}
+                onChange={(e) => {
+                  setSettingsDirty(true);
+                  setHeroSubheadline(e.target.value);
+                }}
                 className="rounded-lg border border-light-outline-variant bg-light-surface-container-low p-3 font-body text-body-md"
               />
             </label>
@@ -950,7 +1190,10 @@ export const StaffPortalPage: React.FC<{ initialTab?: StaffTab }> = ({
               <input
                 type="text"
                 value={aboutTitle}
-                onChange={(e) => setAboutTitle(e.target.value)}
+                onChange={(e) => {
+                  setSettingsDirty(true);
+                  setAboutTitle(e.target.value);
+                }}
                 className="rounded-lg border border-light-outline-variant bg-light-surface-container-low px-3.5 py-2.5 font-body text-body-md"
               />
             </label>
@@ -960,7 +1203,10 @@ export const StaffPortalPage: React.FC<{ initialTab?: StaffTab }> = ({
               <textarea
                 rows={4}
                 value={aboutStory}
-                onChange={(e) => setAboutStory(e.target.value)}
+                onChange={(e) => {
+                  setSettingsDirty(true);
+                  setAboutStory(e.target.value);
+                }}
                 className="rounded-lg border border-light-outline-variant bg-light-surface-container-low p-3 font-body text-body-md"
               />
             </label>
@@ -972,7 +1218,10 @@ export const StaffPortalPage: React.FC<{ initialTab?: StaffTab }> = ({
                   type="email"
                   required
                   value={contactEmail}
-                  onChange={(e) => setContactEmail(e.target.value)}
+                  onChange={(e) => {
+                    setSettingsDirty(true);
+                    setContactEmail(e.target.value);
+                  }}
                   className="rounded-lg border border-light-outline-variant bg-light-surface-container-low px-3 py-2 font-body text-body-sm"
                 />
               </label>
@@ -982,7 +1231,10 @@ export const StaffPortalPage: React.FC<{ initialTab?: StaffTab }> = ({
                   type="tel"
                   required
                   value={contactPhone}
-                  onChange={(e) => setContactPhone(e.target.value)}
+                  onChange={(e) => {
+                    setSettingsDirty(true);
+                    setContactPhone(e.target.value);
+                  }}
                   className="rounded-lg border border-light-outline-variant bg-light-surface-container-low px-3 py-2 font-body text-body-sm tabular-nums"
                 />
               </label>
@@ -991,7 +1243,10 @@ export const StaffPortalPage: React.FC<{ initialTab?: StaffTab }> = ({
                 <input
                   type="tel"
                   value={whatsappNumber}
-                  onChange={(e) => setWhatsappNumber(e.target.value)}
+                  onChange={(e) => {
+                    setSettingsDirty(true);
+                    setWhatsappNumber(e.target.value);
+                  }}
                   className="rounded-lg border border-light-outline-variant bg-light-surface-container-low px-3 py-2 font-body text-body-sm tabular-nums"
                 />
               </label>
@@ -1003,7 +1258,10 @@ export const StaffPortalPage: React.FC<{ initialTab?: StaffTab }> = ({
                 <input
                   type="text"
                   value={address}
-                  onChange={(e) => setAddress(e.target.value)}
+                  onChange={(e) => {
+                    setSettingsDirty(true);
+                    setAddress(e.target.value);
+                  }}
                   className="rounded-lg border border-light-outline-variant bg-light-surface-container-low px-3 py-2 font-body text-body-sm"
                 />
               </label>
@@ -1012,7 +1270,10 @@ export const StaffPortalPage: React.FC<{ initialTab?: StaffTab }> = ({
                 <input
                   type="text"
                   value={openingHours}
-                  onChange={(e) => setOpeningHours(e.target.value)}
+                  onChange={(e) => {
+                    setSettingsDirty(true);
+                    setOpeningHours(e.target.value);
+                  }}
                   className="rounded-lg border border-light-outline-variant bg-light-surface-container-low px-3 py-2 font-body text-body-sm"
                 />
               </label>
@@ -1024,7 +1285,10 @@ export const StaffPortalPage: React.FC<{ initialTab?: StaffTab }> = ({
                 <input
                   type="text"
                   value={area}
-                  onChange={(e) => setArea(e.target.value)}
+                  onChange={(e) => {
+                    setSettingsDirty(true);
+                    setArea(e.target.value);
+                  }}
                   className="rounded-lg border border-light-outline-variant bg-light-surface-container-low px-3 py-2 font-body text-body-sm"
                 />
               </label>
@@ -1034,7 +1298,10 @@ export const StaffPortalPage: React.FC<{ initialTab?: StaffTab }> = ({
                   type="number"
                   min={0}
                   value={deliveryFee}
-                  onChange={(e) => setDeliveryFee(e.target.value)}
+                  onChange={(e) => {
+                    setSettingsDirty(true);
+                    setDeliveryFee(e.target.value);
+                  }}
                   className="rounded-lg border border-light-outline-variant bg-light-surface-container-low px-3 py-2 font-mono text-body-sm tabular-nums"
                 />
               </label>
@@ -1044,7 +1311,10 @@ export const StaffPortalPage: React.FC<{ initialTab?: StaffTab }> = ({
                   type="number"
                   min={0}
                   value={minimumOrder}
-                  onChange={(e) => setMinimumOrder(e.target.value)}
+                  onChange={(e) => {
+                    setSettingsDirty(true);
+                    setMinimumOrder(e.target.value);
+                  }}
                   className="rounded-lg border border-light-outline-variant bg-light-surface-container-low px-3 py-2 font-mono text-body-sm tabular-nums"
                 />
               </label>
@@ -1053,7 +1323,10 @@ export const StaffPortalPage: React.FC<{ initialTab?: StaffTab }> = ({
                 <input
                   type="text"
                   value={prepTime}
-                  onChange={(e) => setPrepTime(e.target.value)}
+                  onChange={(e) => {
+                    setSettingsDirty(true);
+                    setPrepTime(e.target.value);
+                  }}
                   className="rounded-lg border border-light-outline-variant bg-light-surface-container-low px-3 py-2 font-body text-body-sm"
                 />
               </label>
@@ -1065,7 +1338,10 @@ export const StaffPortalPage: React.FC<{ initialTab?: StaffTab }> = ({
                 <input
                   type="url"
                   value={instagramUrl}
-                  onChange={(e) => setInstagramUrl(e.target.value)}
+                  onChange={(e) => {
+                    setSettingsDirty(true);
+                    setInstagramUrl(e.target.value);
+                  }}
                   className="rounded-lg border border-light-outline-variant bg-light-surface-container-low px-3 py-2 font-body text-body-sm"
                 />
               </label>
@@ -1074,7 +1350,10 @@ export const StaffPortalPage: React.FC<{ initialTab?: StaffTab }> = ({
                 <input
                   type="url"
                   value={facebookUrl}
-                  onChange={(e) => setFacebookUrl(e.target.value)}
+                  onChange={(e) => {
+                    setSettingsDirty(true);
+                    setFacebookUrl(e.target.value);
+                  }}
                   className="rounded-lg border border-light-outline-variant bg-light-surface-container-low px-3 py-2 font-body text-body-sm"
                 />
               </label>
@@ -1083,7 +1362,10 @@ export const StaffPortalPage: React.FC<{ initialTab?: StaffTab }> = ({
                 <input
                   type="url"
                   value={tiktokUrl}
-                  onChange={(e) => setTiktokUrl(e.target.value)}
+                  onChange={(e) => {
+                    setSettingsDirty(true);
+                    setTiktokUrl(e.target.value);
+                  }}
                   className="rounded-lg border border-light-outline-variant bg-light-surface-container-low px-3 py-2 font-body text-body-sm"
                 />
               </label>

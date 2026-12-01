@@ -113,10 +113,10 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="font-label text-label-md text-light-on-surface">{label}</span>
         {!storageReady && (
-          <span className="px-2 py-0.5 rounded-full bg-light-warning-container text-light-on-warning-container font-label text-label-sm">
+          <span className="px-2 py-0.5 rounded-full bg-light-warning-container text-light-on-warning-container font-label text-label-sm shrink-0">
             Needs Supabase env keys
           </span>
         )}

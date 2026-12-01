@@ -1,12 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  STAFF_TOKEN_TTL_SECONDS,
   applyStoreRecordsToState,
   buildStaffToken,
   constantTimeMatchHex,
   constantTimeMatchString,
   extractStoreRowsFromSnapshot,
   hashPassword,
+  mergeSeedBundleIntoSnapshot,
   parseAndVerifyTokenSignature,
 } from './staffStore.ts';
 
@@ -36,7 +38,10 @@ test('buildStaffToken and parseAndVerifyTokenSignature validate signatures, expi
   const wrongSecret = parseAndVerifyTokenSignature(token, secretB, now + 60);
   assert.equal(wrongSecret, null);
 
-  const expired = parseAndVerifyTokenSignature(token, secretA, now + 60 * 60 * 25);
+  const stillValidAfterOneDay = parseAndVerifyTokenSignature(token, secretA, now + 60 * 60 * 25);
+  assert.ok(stillValidAfterOneDay);
+
+  const expired = parseAndVerifyTokenSignature(token, secretA, now + STAFF_TOKEN_TTL_SECONDS + 60);
   assert.equal(expired, null);
 
   const [prefix, encodedPayload, sig] = token.split('.');
@@ -124,3 +129,37 @@ test('isProductionRuntime detects Vercel and production environments accurately'
     else process.env.SUPABASE_SERVICE_ROLE_KEY = prevKey;
   }
 });
+
+test('mergeSeedBundleIntoSnapshot preserves customized and deleted records when overwriteExisting is false', () => {
+  const existing = applyStoreRecordsToState([
+    { collection: 'meta', id: 'seeded', data: { seeded: true }, deleted: false },
+    { collection: 'settings', id: 'platform', data: { platformName: 'My Custom Kisinia' }, deleted: false },
+    { collection: 'products', id: 'prod-1', data: { id: 'prod-1', name: 'Edited Dish', price: 99000 }, deleted: false },
+    { collection: 'products', id: 'prod-deleted', data: {}, deleted: true },
+  ]);
+
+  const merged = mergeSeedBundleIntoSnapshot(
+    existing,
+    {
+      settings: { platformName: 'Starter Default' },
+      categories: [{ id: 'cat-1', name: 'Platters' }],
+      products: [
+        { id: 'prod-1', name: 'Starter Dish', price: 10000 },
+        { id: 'prod-deleted', name: 'Deleted Starter Dish', price: 12000 },
+        { id: 'prod-missing', name: 'New Starter Dish', price: 15000 },
+      ],
+      promotions: [{ id: 'promo-1', title: 'Offer' }],
+      galleryPhotos: [{ id: 'gal-1', title: 'Terrace' }],
+      instagramPosts: [],
+    },
+    { overwriteExisting: false, nowIso: '2026-12-01T00:00:00.000Z' }
+  );
+
+  assert.equal(merged.settings?.platformName, 'My Custom Kisinia');
+  assert.equal(merged.products['prod-1']?.name, 'Edited Dish');
+  assert.equal(merged.products['prod-deleted'], undefined);
+  assert.ok(merged.deletedProductIds.includes('prod-deleted'));
+  assert.equal(merged.products['prod-missing']?.name, 'New Starter Dish');
+  assert.equal(merged.promotions['promo-1']?.title, 'Offer');
+});
+
